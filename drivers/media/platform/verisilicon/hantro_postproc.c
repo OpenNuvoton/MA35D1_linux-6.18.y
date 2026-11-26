@@ -43,7 +43,7 @@ static const struct hantro_postproc_regs hantro_g1_postproc_regs = {
 	.out_endian = {G1_REG_PP_DEV_CONFIG, 6, 0x1},
 	.out_luma_base = {G1_REG_PP_OUT_LUMA_BASE, 0, 0xffffffff},
 	.input_width = {G1_REG_PP_INPUT_SIZE, 0, 0x1ff},
-	.input_height = {G1_REG_PP_INPUT_SIZE, 9, 0x1ff},
+	.input_height = {G1_REG_PP_INPUT_SIZE, 9, 0xff},
 	.output_width = {G1_REG_PP_CONTROL, 4, 0x7ff},
 	.output_height = {G1_REG_PP_CONTROL, 15, 0x7ff},
 	.input_fmt = {G1_REG_PP_CONTROL, 29, 0x7},
@@ -106,7 +106,7 @@ static void hantro_postproc_g1_enable(struct hantro_ctx *ctx)
 	HANTRO_PP_REG_WRITE(vpu, orig_width, MB_WIDTH(ctx->dst_fmt.width));
 	HANTRO_PP_REG_WRITE(vpu, display_width, ctx->dst_fmt.width);
 	HANTRO_PP_REG_WRITE(vpu, input_width_ext, MB_WIDTH(ctx->dst_fmt.width) >> 9);
-	HANTRO_PP_REG_WRITE(vpu, input_height_ext, MB_HEIGHT(ctx->dst_fmt.height >> 8));
+	HANTRO_PP_REG_WRITE(vpu, input_height_ext, MB_HEIGHT(ctx->dst_fmt.height) >> 8);
 }
 
 static int down_scale_factor(struct hantro_ctx *ctx)
