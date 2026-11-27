@@ -53,6 +53,13 @@ static const struct hantro_postproc_regs hantro_g1_postproc_regs = {
 	.orig_width = {G1_REG_PP_MASK1_ORIG_WIDTH, 23, 0x1ff},
 	.display_width = {G1_REG_PP_DISPLAY_WIDTH_IN_EXT, 0, 0x1fff},
 	.input_width_ext = {G1_REG_PP_DISPLAY_WIDTH_IN_EXT, 26, 0x7},
+	.crop_startx = {G1_REG_PP_COLOR_CONVERSION1, 21, 0x1ff},
+	.crop_starty = {G1_REG_PP_INPUT_SIZE, 24, 0xff},
+	.crop_startx_ext = {G1_REG_PP_DISPLAY_WIDTH_IN_EXT, 20, 0x7},
+	.crop_starty_ext = {G1_REG_PP_DISPLAY_WIDTH_IN_EXT, 23, 0x7},
+	/* Right / bottom crop is not a multiple of 16 */
+	.crop8_r_e = {G1_REG_PP_CONTROL, 1, 0x1},
+	.crop8_d_e = {G1_REG_PP_CONTROL, 0, 0x1},
 	.input_height_ext = {G1_REG_PP_DISPLAY_WIDTH_IN_EXT, 29, 0x7},
 	.output_height_ext = {G1_REG_PP_COLOR_CONVERSION0, 30, 0x3},
 	.output_width_ext = {G1_REG_PP_COLOR_CONVERSION1, 30, 0x3},
@@ -86,6 +93,17 @@ bool hantro_postproc_forced(const struct hantro_ctx *ctx)
 }
 
 /*
+ * True when the application set a visible size (OUTPUT crop) that lies in the
+ * last macroblocks of the given coded size.
+ */
+bool hantro_postproc_crop_valid(const struct hantro_ctx *ctx, u32 coded_w, u32 coded_h)
+{
+	return ctx->crop_w && ctx->crop_h &&
+		   ALIGN(ctx->crop_w, MB_DIM) == coded_w &&
+		   ALIGN(ctx->crop_h, MB_DIM) == coded_h;
+}
+
+/*
  * Validate a requested CAPTURE size against the PP scaler limits: width step 8,
  * height step 2, 16..4096, up-scale at most 3x (3x - 2 for the height), and no
  * up-scale on one axis together with a down-scale on the other. Returns true
@@ -95,7 +113,14 @@ bool hantro_postproc_forced(const struct hantro_ctx *ctx)
 bool hantro_postproc_try_size(const struct hantro_ctx *ctx, u32 *width, u32 *height)
 {
 	u32 sw = ctx->src_fmt.width, sh = ctx->src_fmt.height;
+	u32 vw = sw, vh = sh;
 	u32 w = *width, h = *height;
+
+	/* The scaler reads the visible part of the picture when it is cropped */
+	if (hantro_postproc_crop_valid(ctx, sw, sh)) {
+		vw = ctx->crop_w;
+		vh = ctx->crop_h;
+	}
 
 	if (!w || !h || (ALIGN(w, MB_DIM) == sw && ALIGN(h, MB_DIM) == sh)) {
 		*width = sw;
@@ -103,27 +128,47 @@ bool hantro_postproc_try_size(const struct hantro_ctx *ctx, u32 *width, u32 *hei
 		return false;
 	}
 
-	w = ALIGN(clamp(w, PP_OUT_MIN, PP_OUT_MAX_W(sw)), PP_OUT_STEP_W);
-	h = ALIGN(clamp(h, PP_OUT_MIN, PP_OUT_MAX_H(sh)), PP_OUT_STEP_H);
-	w = min(w, round_down(PP_OUT_MAX_W(sw), PP_OUT_STEP_W));
-	h = min(h, round_down(PP_OUT_MAX_H(sh), PP_OUT_STEP_H));
+	w = ALIGN(clamp(w, PP_OUT_MIN, PP_OUT_MAX_W(vw)), PP_OUT_STEP_W);
+	h = ALIGN(clamp(h, PP_OUT_MIN, PP_OUT_MAX_H(vh)), PP_OUT_STEP_H);
+	w = min(w, round_down(PP_OUT_MAX_W(vw), PP_OUT_STEP_W));
+	h = min(h, round_down(PP_OUT_MAX_H(vh), PP_OUT_STEP_H));
 
 	/* Mixed up/down scaling is not possible: the up-scaled axis stays at the source size */
-	if (w > sw && h < sh)
-		w = sw;
-	else if (h > sh && w < sw)
-		h = sh;
+	if (w > vw && h < vh)
+		w = vw;
+	else if (h > vh && w < vw)
+		h = vh;
 
 	*width = w;
 	*height = h;
 	return w != sw || h != sh;
 }
 
+/*
+ * PP input crop: true (and the cropped size) when the PP scales a picture whose
+ * visible size is set. Without scaling the whole coded picture is passed through.
+ */
+bool hantro_postproc_crop(const struct hantro_ctx *ctx, u32 *w, u32 *h)
+{
+	*w = ctx->ref_fmt.width;
+	*h = ctx->ref_fmt.height;
+
+	if (!hantro_postproc_crop_valid(ctx, *w, *h) ||
+	    (ctx->dst_fmt.width == *w && ctx->dst_fmt.height == *h))
+		return false;
+
+	*w = ctx->crop_w;
+	*h = ctx->crop_h;
+	return true;
+}
+
 static void hantro_postproc_g1_scale(struct hantro_ctx *ctx)
 {
 	struct hantro_dev *vpu = ctx->dev;
-	u32 iw = ctx->ref_fmt.width, ih = ctx->ref_fmt.height;
+	u32 iw, ih;
 	u32 ow = ctx->dst_fmt.width, oh = ctx->dst_fmt.height;
+
+	hantro_postproc_crop(ctx, &iw, &ih);
 
 	/* Scale ratios in 16-bit fixed point */
 	if (iw < ow) {
@@ -151,6 +196,25 @@ static void hantro_postproc_g1_scale(struct hantro_ctx *ctx)
 	}
 }
 
+static void hantro_postproc_g1_crop(struct hantro_ctx *ctx)
+{
+	struct hantro_dev *vpu = ctx->dev;
+	u32 w, h;
+	bool crop = hantro_postproc_crop(ctx, &w, &h);
+
+	/* The input size in macroblocks is the cropped one; the crop origin is always 0 */
+	HANTRO_PP_REG_WRITE(vpu, input_width, MB_WIDTH(w));
+	HANTRO_PP_REG_WRITE(vpu, input_height, MB_HEIGHT(h));
+	HANTRO_PP_REG_WRITE(vpu, input_width_ext, MB_WIDTH(w) >> 9);
+	HANTRO_PP_REG_WRITE(vpu, input_height_ext, MB_HEIGHT(h) >> 8);
+	HANTRO_PP_REG_WRITE(vpu, crop_startx, 0);
+	HANTRO_PP_REG_WRITE(vpu, crop_starty, 0);
+	HANTRO_PP_REG_WRITE(vpu, crop_startx_ext, 0);
+	HANTRO_PP_REG_WRITE(vpu, crop_starty_ext, 0);
+	HANTRO_PP_REG_WRITE(vpu, crop8_r_e, crop && (w & 15));
+	HANTRO_PP_REG_WRITE(vpu, crop8_d_e, crop && (h & 15));
+}
+
 static int hantro_postproc_g1_enum_framesizes(struct hantro_ctx *ctx,
 					      struct v4l2_frmsizeenum *fsize)
 {
@@ -160,8 +224,8 @@ static int hantro_postproc_g1_enum_framesizes(struct hantro_ctx *ctx,
 	fsize->type = V4L2_FRMSIZE_TYPE_STEPWISE;
 	fsize->stepwise.min_width = PP_OUT_MIN;
 	fsize->stepwise.min_height = PP_OUT_MIN;
-	fsize->stepwise.max_width = PP_OUT_MAX_W(ctx->src_fmt.width);
-	fsize->stepwise.max_height = PP_OUT_MAX_H(ctx->src_fmt.height);
+	fsize->stepwise.max_width = PP_OUT_MAX_W(ctx->crop_w ?: ctx->src_fmt.width);
+	fsize->stepwise.max_height = PP_OUT_MAX_H(ctx->crop_h ?: ctx->src_fmt.height);
 	fsize->stepwise.step_width = PP_OUT_STEP_W;
 	fsize->stepwise.step_height = PP_OUT_STEP_H;
 
@@ -218,9 +282,6 @@ static void hantro_postproc_g1_enable(struct hantro_ctx *ctx)
 		HANTRO_PP_REG_WRITE(vpu, out_chroma_base,
 				    dst_dma + ctx->dst_fmt.plane_fmt[0].bytesperline *
 				    ctx->dst_fmt.height);
-	/* The PP input is the decoded (reference) picture, not the output. */
-	HANTRO_PP_REG_WRITE(vpu, input_width, MB_WIDTH(ctx->ref_fmt.width));
-	HANTRO_PP_REG_WRITE(vpu, input_height, MB_HEIGHT(ctx->ref_fmt.height));
 	HANTRO_PP_REG_WRITE(vpu, input_fmt, src_pp_fmt);
 	HANTRO_PP_REG_WRITE(vpu, output_fmt, dst_pp_fmt);
 	HANTRO_PP_REG_WRITE(vpu, output_width, ctx->dst_fmt.width);
@@ -228,10 +289,9 @@ static void hantro_postproc_g1_enable(struct hantro_ctx *ctx)
 	HANTRO_PP_REG_WRITE(vpu, output_width_ext, ctx->dst_fmt.width >> 11);
 	HANTRO_PP_REG_WRITE(vpu, output_height_ext, ctx->dst_fmt.height >> 11);
 	hantro_postproc_g1_scale(ctx);
+	hantro_postproc_g1_crop(ctx);
 	HANTRO_PP_REG_WRITE(vpu, orig_width, MB_WIDTH(ctx->ref_fmt.width));
 	HANTRO_PP_REG_WRITE(vpu, display_width, ctx->dst_fmt.width);
-	HANTRO_PP_REG_WRITE(vpu, input_width_ext, MB_WIDTH(ctx->ref_fmt.width) >> 9);
-	HANTRO_PP_REG_WRITE(vpu, input_height_ext, MB_HEIGHT(ctx->ref_fmt.height) >> 8);
 }
 
 static int down_scale_factor(struct hantro_ctx *ctx)
