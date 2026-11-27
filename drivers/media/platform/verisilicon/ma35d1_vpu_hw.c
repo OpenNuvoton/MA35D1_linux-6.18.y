@@ -22,9 +22,12 @@ static bool ma35d1_force_pp;
 module_param_named(ma35d1_force_pp, ma35d1_force_pp, bool, 0644);
 MODULE_PARM_DESC(ma35d1_force_pp, "Run the decoder through the post-processor (default 0)");
 
+#define MA35D1_PP_MAX_WIDTH		4096
+#define MA35D1_PP_MAX_HEIGHT	4096
+
 #define MA35D1_PP_FRMSIZE { \
-	.min_width = FMT_MIN_WIDTH, .max_width = FMT_FHD_WIDTH, .step_width = MB_DIM, \
-	.min_height = FMT_MIN_HEIGHT, .max_height = FMT_FHD_HEIGHT, .step_height = MB_DIM, \
+	.min_width = FMT_MIN_WIDTH, .max_width = MA35D1_PP_MAX_WIDTH, .step_width = MB_DIM, \
+	.min_height = FMT_MIN_HEIGHT, .max_height = MA35D1_PP_MAX_HEIGHT, .step_height = MB_DIM, \
 }
 
 static const struct hantro_fmt ma35d1_vpu_postproc_fmts[] = {
@@ -74,6 +77,12 @@ static const struct hantro_fmt ma35d1_vpu_fmts[] = {
 			.step_height = MB_DIM,
 		},
 	},
+	{
+		.fourcc = V4L2_PIX_FMT_JPEG,
+		.codec_mode = HANTRO_MODE_JPEG_DEC,
+		.max_depth = 2,
+		.frmsize = MA35D1_PP_FRMSIZE,
+	},
 };
 
 static void ma35d1_vpu_reset(struct hantro_ctx *ctx)
@@ -91,6 +100,12 @@ static const struct hantro_codec_ops ma35d1_vpu_codec_ops[] = {
 		.init = hantro_h264_dec_init,
 		.exit = hantro_h264_dec_exit,
 	},
+	[HANTRO_MODE_JPEG_DEC] = {
+		.run = hantro_g1_jpeg_dec_run,
+		.reset = ma35d1_vpu_reset,
+		.init = hantro_jpeg_dec_init,
+		.exit = hantro_jpeg_dec_exit,
+	},
 };
 
 static const struct hantro_irq ma35d1_vpu_irqs[] = {
@@ -107,7 +122,7 @@ const struct hantro_variant ma35d1_vpu_variant = {
 	.postproc_ops = &hantro_g1_postproc_ops,
 	.force_postproc = &ma35d1_force_pp,
 	.pp_scaler = 1,
-	.codec = HANTRO_H264_DECODER,
+	.codec = HANTRO_H264_DECODER | HANTRO_JPEG_DECODER,
 	.codec_ops = ma35d1_vpu_codec_ops,
 	.irqs = ma35d1_vpu_irqs,
 	.num_irqs = ARRAY_SIZE(ma35d1_vpu_irqs),

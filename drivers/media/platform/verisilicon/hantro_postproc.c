@@ -49,6 +49,8 @@ static const struct hantro_postproc_regs hantro_g1_postproc_regs = {
 	.output_width = {G1_REG_PP_CONTROL, 4, 0x7ff},
 	.output_height = {G1_REG_PP_CONTROL, 15, 0x7ff},
 	.input_fmt = {G1_REG_PP_CONTROL, 29, 0x7},
+	/* Input format extension: 4:4:4 = 0, 4:1:1 = 1 with input_fmt 7 */
+	.input_fmt_es = {G1_REG_PP_INPUT_FMT_EXT, 29, 0x7},
 	.output_fmt = {G1_REG_PP_CONTROL, 26, 0x7},
 	.orig_width = {G1_REG_PP_MASK1_ORIG_WIDTH, 23, 0x1ff},
 	.display_width = {G1_REG_PP_DISPLAY_WIDTH_IN_EXT, 0, 0x1fff},
@@ -292,7 +294,7 @@ bool hantro_needs_postproc(const struct hantro_ctx *ctx,
 	if (ctx->is_encoder)
 		return false;
 
-	if (ctx->need_postproc)
+	if (hantro_is_jpeg_dec(ctx) || ctx->need_postproc)
 		return true;
 
 	return fmt->postprocessed;
@@ -306,8 +308,8 @@ bool hantro_postproc_is_rgb(u32 fourcc)
 /*
  * RGB output: channel masks and pad positions, and the YCbCr to RGB matrix.
  * Matrix and range follow the CAPTURE colorimetry: BT.709 only when
- * ycbcr_enc/colorspace say so, full range only when quantization says so
- * (default: BT.601, limited).
+ * ycbcr_enc/colorspace say so, full range only when quantization says so or
+ * for a JPEG stream (default: BT.601, limited).
  */
 static void hantro_postproc_g1_rgb(struct hantro_ctx *ctx, bool rgb16)
 {
@@ -321,7 +323,11 @@ static void hantro_postproc_g1_rgb(struct hantro_ctx *ctx, bool rgb16)
 		bt709 = f->colorspace == V4L2_COLORSPACE_REC709;
 	else
 		bt709 = enc == V4L2_YCBCR_ENC_709;
-	full = quant == V4L2_QUANTIZATION_FULL_RANGE;
+	if (quant == V4L2_QUANTIZATION_DEFAULT)
+		/* the reset default colorspace is JPEG, so only a JPEG stream means full range */
+		full = ctx->vpu_src_fmt->fourcc == V4L2_PIX_FMT_JPEG;
+	else
+		full = quant == V4L2_QUANTIZATION_FULL_RANGE;
 
 	if (!bt709 && !full) {
 		a = 298; b = 409; c = 208; d = 100; e = 516;
@@ -406,6 +412,8 @@ static void hantro_postproc_g1_enable(struct hantro_ctx *ctx)
 	HANTRO_PP_REG_WRITE(vpu, pipeline_en, 0x1);
 
 	src_pp_fmt = VPU_PP_IN_NV12;
+	if (hantro_is_jpeg_dec(ctx))
+		src_pp_fmt = ctx->jpeg_dec.pp_in;
 
 	switch (ctx->vpu_dst_fmt->fourcc) {
 	case V4L2_PIX_FMT_NV12:
@@ -449,6 +457,8 @@ static void hantro_postproc_g1_enable(struct hantro_ctx *ctx)
 	if (ctx->vpu_dst_fmt->fourcc == V4L2_PIX_FMT_NV12)
 		HANTRO_PP_REG_WRITE(vpu, out_chroma_base, chroma_dma);
 	HANTRO_PP_REG_WRITE(vpu, input_fmt, src_pp_fmt);
+	HANTRO_PP_REG_WRITE(vpu, input_fmt_es,
+			    hantro_is_jpeg_dec(ctx) ? ctx->jpeg_dec.pp_in_es : 0);
 	HANTRO_PP_REG_WRITE(vpu, output_fmt, dst_pp_fmt);
 	HANTRO_PP_REG_WRITE(vpu, output_width, cr.width);
 	HANTRO_PP_REG_WRITE(vpu, output_height, cr.height);
@@ -602,6 +612,10 @@ int hantro_postproc_init(struct hantro_ctx *ctx)
 	unsigned int num_buffers = vb2_get_num_buffers(cap_queue);
 	unsigned int i;
 	int ret;
+
+	/* JPEG is intra only and the decoder writes nothing: no internal pictures */
+	if (hantro_is_jpeg_dec(ctx))
+		return 0;
 
 	for (i = 0; i < num_buffers; i++) {
 		ret = hantro_postproc_alloc(ctx, i);

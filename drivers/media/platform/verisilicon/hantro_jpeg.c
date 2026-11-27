@@ -243,3 +243,18 @@ void hantro_jpeg_header_assemble(struct hantro_jpeg_ctx *ctx)
 
 	jpeg_set_quality(ctx);
 }
+
+/*
+ * Standard (T.81 Annex K) Huffman table as BITS[16] followed by HUFFVAL, for decoding
+ * streams without DHT (e.g. motion JPEG from UVC cameras).  @ac: AC (else DC),
+ * @chroma: table id 1 (else 0).
+ */
+const unsigned char *hantro_jpeg_std_huffman(bool ac, bool chroma, size_t *len)
+{
+	*len = ac ? V4L2_JPEG_REF_HT_AC_LEN : V4L2_JPEG_REF_HT_DC_LEN;
+	if (ac)
+		return chroma ? v4l2_jpeg_ref_table_chroma_ac_ht :
+				v4l2_jpeg_ref_table_luma_ac_ht;
+	return chroma ? v4l2_jpeg_ref_table_chroma_dc_ht :
+			v4l2_jpeg_ref_table_luma_dc_ht;
+}

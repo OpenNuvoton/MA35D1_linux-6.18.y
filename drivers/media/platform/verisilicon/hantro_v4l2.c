@@ -163,7 +163,14 @@ hantro_set_reference_frames_format(struct hantro_ctx *ctx)
 	ctx->ref_fmt.width = ctx->src_fmt.width;
 	ctx->ref_fmt.height = ctx->src_fmt.height;
 
-	v4l2_apply_frmsize_constraints(&ctx->ref_fmt.width, &ctx->ref_fmt.height, &fmt->frmsize);
+	if (hantro_is_jpeg_dec(ctx)) {
+		/* The PP input is the macroblock aligned picture, not limited by the native format */
+		ctx->ref_fmt.width = ALIGN(ctx->ref_fmt.width, MB_DIM);
+		ctx->ref_fmt.height = ALIGN(ctx->ref_fmt.height, MB_DIM);
+	} else {
+		v4l2_apply_frmsize_constraints(&ctx->ref_fmt.width, &ctx->ref_fmt.height,
+					       &fmt->frmsize);
+	}
 	return v4l2_fill_pixfmt_mp(&ctx->ref_fmt, fmt->fourcc,
 				   ctx->ref_fmt.width, ctx->ref_fmt.height);
 }
@@ -597,6 +604,7 @@ static int hantro_set_fmt_out(struct hantro_ctx *ctx,
 			      bool need_postproc)
 {
 	struct vb2_queue *vq;
+	u32 req_w = pix_mp->width, req_h = pix_mp->height;
 	int ret;
 
 	vq = v4l2_m2m_get_vq(ctx->fh.m2m_ctx,
@@ -625,6 +633,17 @@ static int hantro_set_fmt_out(struct hantro_ctx *ctx,
 
 	ctx->vpu_src_fmt = hantro_find_format(ctx, pix_mp->pixelformat);
 	ctx->src_fmt = *pix_mp;
+	/* JPEG: the visible size is the requested one, in steps of 8 (PP crop granularity) */
+	if (hantro_is_jpeg_dec(ctx)) {
+		if (req_w && req_h && ALIGN(req_w, MB_DIM) == pix_mp->width &&
+		    ALIGN(req_h, MB_DIM) == pix_mp->height) {
+			ctx->crop_w = ALIGN(req_w, 8);
+			ctx->crop_h = ALIGN(req_h, 8);
+		} else {
+			ctx->crop_w = 0;
+			ctx->crop_h = 0;
+		}
+	}
 
 	/*
 	 * Current raw format might have become invalid with newly
@@ -638,7 +657,7 @@ static int hantro_set_fmt_out(struct hantro_ctx *ctx,
 	if (!ctx->is_encoder)
 		hantro_reset_raw_fmt(ctx,
 				     hantro_get_format_depth(pix_mp->pixelformat),
-				     need_postproc);
+				     need_postproc || hantro_is_jpeg_dec(ctx));
 
 	/* Colorimetry information are always propagated. */
 	ctx->dst_fmt.colorspace = pix_mp->colorspace;
@@ -690,6 +709,7 @@ static int hantro_set_fmt_cap(struct hantro_ctx *ctx,
 	/* PP scaling needed when the CAPTURE size differs from the decoded one */
 	if (!ctx->is_encoder && ctx->dev->variant->pp_scaler)
 		ctx->need_postproc = hantro_postproc_forced(ctx) ||
+				     hantro_is_jpeg_dec(ctx) ||
 				     pix_mp->width != ctx->ref_fmt.width ||
 				     pix_mp->height != ctx->ref_fmt.height;
 
