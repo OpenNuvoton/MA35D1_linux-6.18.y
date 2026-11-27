@@ -93,6 +93,9 @@ static const struct hantro_postproc_regs hantro_g1_postproc_regs = {
 	.coeff_e = {G1_REG_PP_COLOR_CONVERSION1, 0, 0x3ff},
 };
 
+/* Streams with this many lines or more are taken as BT.709 for the RGB conversion */
+#define PP_RGB_BT709_MIN_HEIGHT	720
+
 #define PP_SCALE_OFF	0
 #define PP_SCALE_UP	1
 #define PP_SCALE_DOWN	2
@@ -309,7 +312,7 @@ bool hantro_postproc_is_rgb(u32 fourcc)
  * RGB output: channel masks and pad positions, and the YCbCr to RGB matrix.
  * Matrix and range follow the CAPTURE colorimetry: BT.709 only when
  * ycbcr_enc/colorspace say so, full range only when quantization says so or
- * for a JPEG stream (default: BT.601, limited).
+ * for a JPEG stream (default: BT.601 limited, BT.709 for HD video).
  */
 static void hantro_postproc_g1_rgb(struct hantro_ctx *ctx, bool rgb16)
 {
@@ -320,7 +323,15 @@ static void hantro_postproc_g1_rgb(struct hantro_ctx *ctx, bool rgb16)
 	u32 a, b, c, d, e;
 
 	if (enc == V4L2_YCBCR_ENC_DEFAULT)
-		bt709 = f->colorspace == V4L2_COLORSPACE_REC709;
+		/*
+		 * The JPEG colorspace on a video stream is the reset default, meaning
+		 * userspace did not describe the stream: assume BT.709 for HD (720 lines
+		 * or more) and BT.601 for SD.
+		 */
+		bt709 = f->colorspace == V4L2_COLORSPACE_REC709 ||
+			(f->colorspace == V4L2_COLORSPACE_JPEG &&
+			 ctx->vpu_src_fmt->fourcc != V4L2_PIX_FMT_JPEG &&
+			 ctx->src_fmt.height >= PP_RGB_BT709_MIN_HEIGHT);
 	else
 		bt709 = enc == V4L2_YCBCR_ENC_709;
 	if (quant == V4L2_QUANTIZATION_DEFAULT)
