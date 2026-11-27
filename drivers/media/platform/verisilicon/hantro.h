@@ -77,6 +77,8 @@ struct hantro_irq {
  * @double_buffer:		core needs double buffering
  * @legacy_regs:		core uses legacy register set
  * @late_postproc:		postproc must be set up at the end of the job
+ * @force_postproc:		optional, if it points to a true value every
+ *				decoder context uses the post-processor (debug aid)
  * @shared_devices:		an array of device ids that cannot run concurrently
  */
 struct hantro_variant {
@@ -102,6 +104,7 @@ struct hantro_variant {
 	unsigned int double_buffer : 1;
 	unsigned int legacy_regs : 1;
 	unsigned int late_postproc : 1;
+	const bool *force_postproc;
 	const struct of_device_id *shared_devices;
 };
 
@@ -317,6 +320,7 @@ struct hantro_postproc_regs {
 	struct hantro_reg out_swap32;
 	struct hantro_reg out_endian;
 	struct hantro_reg out_luma_base;
+	struct hantro_reg out_chroma_base;
 	struct hantro_reg input_width;
 	struct hantro_reg input_height;
 	struct hantro_reg output_width;

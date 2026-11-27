@@ -451,6 +451,10 @@ hantro_reset_raw_fmt(struct hantro_ctx *ctx, int bit_depth, bool need_postproc)
 	struct v4l2_pix_format_mplane raw_fmt, *encoded_fmt;
 	int ret;
 
+	if (!ctx->is_encoder && ctx->dev->variant->force_postproc &&
+	    *ctx->dev->variant->force_postproc)
+		need_postproc = HANTRO_FORCE_POSTPROC;
+
 	raw_vpu_fmt = hantro_get_default_fmt(ctx, false, bit_depth, need_postproc);
 	if (!raw_vpu_fmt)
 		return -EINVAL;
