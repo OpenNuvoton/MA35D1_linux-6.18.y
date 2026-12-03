@@ -38,7 +38,7 @@ static const struct hantro_fmt ma35d1_vpu_postproc_fmts[] = {
 		.frmsize = MA35D1_PP_FRMSIZE,
 	},
 	{
-		.fourcc = V4L2_PIX_FMT_XRGB32,
+		.fourcc = V4L2_PIX_FMT_XBGR32,
 		.codec_mode = HANTRO_MODE_NONE,
 		.postprocessed = true,
 		.frmsize = MA35D1_PP_FRMSIZE,

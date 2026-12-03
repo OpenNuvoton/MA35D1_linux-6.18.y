@@ -305,7 +305,7 @@ bool hantro_needs_postproc(const struct hantro_ctx *ctx,
 
 bool hantro_postproc_is_rgb(u32 fourcc)
 {
-	return fourcc == V4L2_PIX_FMT_XRGB32 || fourcc == V4L2_PIX_FMT_RGB565;
+	return fourcc == V4L2_PIX_FMT_XBGR32 || fourcc == V4L2_PIX_FMT_RGB565;
 }
 
 /*
@@ -372,7 +372,7 @@ static void hantro_postproc_g1_rgb(struct hantro_ctx *ctx, bool rgb16)
 		HANTRO_PP_REG_WRITE(vpu, rgb_r_padd, 0);
 		HANTRO_PP_REG_WRITE(vpu, rgb_g_padd, 5);
 		HANTRO_PP_REG_WRITE(vpu, rgb_b_padd, 11);
-	} else {		/* XRGB32: word 0xffRRGGBB */
+	} else {		/* XBGR32 (bytes B G R X in memory): word 0xffRRGGBB */
 		HANTRO_PP_REG_WRITE(vpu, r_mask, 0xff000000 | 0x00ff0000);
 		HANTRO_PP_REG_WRITE(vpu, g_mask, 0xff000000 | 0x0000ff00);
 		HANTRO_PP_REG_WRITE(vpu, b_mask, 0xff000000 | 0x000000ff);
@@ -395,7 +395,7 @@ static void hantro_postproc_pip_base(const struct hantro_ctx *ctx,
 	u32 bpp;
 
 	switch (ctx->vpu_dst_fmt->fourcc) {
-	case V4L2_PIX_FMT_XRGB32:
+	case V4L2_PIX_FMT_XBGR32:
 		bpp = 4;
 		break;
 	case V4L2_PIX_FMT_RGB565:
@@ -433,7 +433,7 @@ static void hantro_postproc_g1_enable(struct hantro_ctx *ctx)
 	case V4L2_PIX_FMT_YUYV:
 		dst_pp_fmt = VPU_PP_OUT_YUYV;
 		break;
-	case V4L2_PIX_FMT_XRGB32:
+	case V4L2_PIX_FMT_XBGR32:
 	case V4L2_PIX_FMT_RGB565:
 		dst_pp_fmt = VPU_PP_OUT_RGB;
 		break;
