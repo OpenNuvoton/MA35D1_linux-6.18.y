@@ -279,6 +279,9 @@ struct hantro_ctx {
 	u32 crop_w, crop_h;
 	/* Letterbox (CAPTURE COMPOSE) inside the CAPTURE buffer; width 0 = whole buffer */
 	struct v4l2_rect compose;
+	/* JPEG decoder SOURCE_CHANGE: job hold while userspace restarts CAPTURE, initial event
+	 * still to be sent, formats being rewritten by the driver itself (CAPTURE has buffers) */
+	bool jpeg_src_chg, jpeg_src_chg_sub, jpeg_initial_evt, jpeg_chg_apply, jpeg_stop_pending;
 
 	/* Specific for particular codec modes. */
 	union {

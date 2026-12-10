@@ -309,6 +309,8 @@ static int vidioc_enum_fmt(struct file *file, void *priv,
 			continue;
 		if (j == index) {
 			f->pixelformat = fmt->fourcc;
+			if (!capture && !ctx->is_encoder && fmt->codec_mode == HANTRO_MODE_JPEG_DEC)
+				f->flags |= V4L2_FMT_FLAG_DYN_RESOLUTION;
 			return 0;
 		}
 		++j;
@@ -978,6 +980,14 @@ static int vidioc_decoder_cmd(struct file *file, void *priv,
 	if (ret < 0)
 		return ret;
 
+	/* STOP during a pending source change: CAPTURE STREAMOFF would wipe it, redo it at restart */
+	if (dc->cmd == V4L2_DEC_CMD_STOP && ctx->jpeg_src_chg) {
+		ctx->jpeg_stop_pending = true;
+		return 0;
+	}
+	if (dc->cmd == V4L2_DEC_CMD_START)
+		ctx->jpeg_stop_pending = false;
+
 	/*
 	 * No streaming check: userspace may send STOP while the CAPTURE queue is
 	 * still being set up. The m2m helper then marks the last queued OUTPUT
@@ -1025,6 +1035,105 @@ static int vidioc_encoder_cmd(struct file *file, void *priv,
 	return 0;
 }
 
+static const struct v4l2_event hantro_src_ch_event = {
+	.type = V4L2_EVENT_SOURCE_CHANGE,
+	.u.src_change.changes = V4L2_EVENT_SRC_CH_RESOLUTION,
+};
+
+/* Return @vbuf to userspace as an empty buffer flagged LAST */
+static void hantro_return_empty_last(struct hantro_ctx *ctx, struct vb2_v4l2_buffer *vbuf)
+{
+	unsigned int i;
+
+	for (i = 0; i < vbuf->vb2_buf.num_planes; i++)
+		vb2_set_plane_payload(&vbuf->vb2_buf, i, 0);
+	vbuf->field = V4L2_FIELD_NONE;
+	vbuf->sequence = ctx->sequence_cap++;
+	v4l2_m2m_last_buffer_done(ctx->fh.m2m_ctx, vbuf);
+}
+
+/* The CAPTURE buffers that follow are the last of the old size: tag the next one LAST */
+static void hantro_jpeg_set_last(struct hantro_ctx *ctx)
+{
+	struct v4l2_m2m_ctx *m2m = ctx->fh.m2m_ctx;
+	struct vb2_v4l2_buffer *dst;
+
+	dst = v4l2_m2m_dst_buf_remove(m2m);
+	if (!dst) {
+		m2m->is_draining = true;
+		m2m->next_buf_last = true;
+		return;
+	}
+	hantro_return_empty_last(ctx, dst);
+}
+
+/*
+ * JPEG decoder (stateful style, as mxc-jpeg): the first image, or an image of another size,
+ * was found in the stream.  Rewrite the OUTPUT/CAPTURE formats for the new size when it
+ * differs (the CAPTURE pixel format is kept, the CAPTURE size returns to the native one),
+ * send SOURCE_CHANGE, and hold the jobs until userspace has restarted CAPTURE.  While
+ * CAPTURE streams, the next free CAPTURE buffer is returned empty with LAST so that
+ * userspace can tell where the old size ends.
+ */
+void hantro_jpeg_source_change(struct hantro_ctx *ctx, u32 w, u32 h)
+{
+	u32 fourcc = ctx->dst_fmt.pixelformat;
+
+	if (ALIGN(w, MB_DIM) != ctx->src_fmt.width || ALIGN(h, MB_DIM) != ctx->src_fmt.height) {
+		ctx->src_fmt.width = ALIGN(w, MB_DIM);
+		ctx->src_fmt.height = ALIGN(h, MB_DIM);
+		ctx->crop_w = ALIGN(w, 8);
+		ctx->crop_h = ALIGN(h, 8);
+
+		ctx->jpeg_chg_apply = true;
+		hantro_reset_raw_fmt(ctx, hantro_get_format_depth(ctx->src_fmt.pixelformat), true);
+		if (fourcc != ctx->dst_fmt.pixelformat && hantro_find_format(ctx, fourcc)) {
+			struct v4l2_pix_format_mplane f = ctx->dst_fmt;
+
+			f.pixelformat = fourcc;
+			hantro_set_fmt_cap(ctx, &f);
+		}
+		ctx->jpeg_chg_apply = false;
+	}
+
+	/* a STOP already issued would be lost with the CAPTURE restart: replay it then */
+	if (ctx->fh.m2m_ctx->is_draining)
+		ctx->jpeg_stop_pending = true;
+	ctx->jpeg_src_chg = true;
+	v4l2_event_queue_fh(&ctx->fh, &hantro_src_ch_event);
+	if (vb2_is_streaming(v4l2_m2m_get_dst_vq(ctx->fh.m2m_ctx)))
+		hantro_jpeg_set_last(ctx);
+}
+
+static int vidioc_subscribe_event(struct v4l2_fh *fh, const struct v4l2_event_subscription *sub)
+{
+	struct hantro_ctx *ctx = container_of(fh, struct hantro_ctx, fh);
+	int ret;
+
+	switch (sub->type) {
+	case V4L2_EVENT_EOS:
+		return v4l2_event_subscribe(fh, sub, 2, NULL);
+	case V4L2_EVENT_SOURCE_CHANGE:
+		if (ctx->is_encoder)
+			return -EINVAL;
+		ret = v4l2_src_change_event_subscribe(fh, sub);
+		if (!ret)
+			ctx->jpeg_src_chg_sub = true;
+		return ret;
+	default:
+		return v4l2_ctrl_subscribe_event(fh, sub);
+	}
+}
+
+static int vidioc_unsubscribe_event(struct v4l2_fh *fh, const struct v4l2_event_subscription *sub)
+{
+	struct hantro_ctx *ctx = container_of(fh, struct hantro_ctx, fh);
+
+	if (sub->type == V4L2_EVENT_SOURCE_CHANGE || sub->type == V4L2_EVENT_ALL)
+		ctx->jpeg_src_chg_sub = false;
+	return v4l2_event_unsubscribe(fh, sub);
+}
+
 const struct v4l2_ioctl_ops hantro_ioctl_ops = {
 	.vidioc_querycap = vidioc_querycap,
 	.vidioc_enum_framesizes = vidioc_enum_framesizes,
@@ -1047,8 +1156,8 @@ const struct v4l2_ioctl_ops hantro_ioctl_ops = {
 	.vidioc_remove_bufs = v4l2_m2m_ioctl_remove_bufs,
 	.vidioc_expbuf = v4l2_m2m_ioctl_expbuf,
 
-	.vidioc_subscribe_event = v4l2_ctrl_subscribe_event,
-	.vidioc_unsubscribe_event = v4l2_event_unsubscribe,
+	.vidioc_subscribe_event = vidioc_subscribe_event,
+	.vidioc_unsubscribe_event = vidioc_unsubscribe_event,
 
 	.vidioc_streamon = v4l2_m2m_ioctl_streamon,
 	.vidioc_streamoff = v4l2_m2m_ioctl_streamoff,
@@ -1078,6 +1187,7 @@ hantro_queue_setup(struct vb2_queue *vq, unsigned int *num_buffers,
 		break;
 	case V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE:
 		pixfmt = &ctx->src_fmt;
+		ctx->jpeg_initial_evt = hantro_is_jpeg_dec(ctx);
 		break;
 	default:
 		vpu_err("invalid queue type: %d\n", vq->type);
@@ -1156,9 +1266,16 @@ static int hantro_buf_prepare(struct vb2_buffer *vb)
 		pix_fmt = &ctx->src_fmt;
 	else
 		pix_fmt = &ctx->dst_fmt;
-	ret = hantro_buf_plane_check(vb, pix_fmt);
-	if (ret)
-		return ret;
+	/*
+	 * While a JPEG source change waits for CAPTURE to restart, the old buffers may still be
+	 * queued back (the LAST one, buffers gst returns to its pool): accept them, STREAMOFF
+	 * returns them.  The job checks the size of the buffer it writes into.
+	 */
+	if (!(V4L2_TYPE_IS_CAPTURE(vq->type) && ctx->jpeg_src_chg)) {
+		ret = hantro_buf_plane_check(vb, pix_fmt);
+		if (ret)
+			return ret;
+	}
 	/*
 	 * Buffer's bytesused must be written by driver for CAPTURE buffers.
 	 * (for OUTPUT buffers, if userspace passes 0 bytesused, v4l2-core sets
@@ -1168,7 +1285,8 @@ static int hantro_buf_prepare(struct vb2_buffer *vb)
 		if (ctx->is_encoder)
 			vb2_set_plane_payload(vb, 0, 0);
 		else
-			vb2_set_plane_payload(vb, 0, pix_fmt->plane_fmt[0].sizeimage);
+			vb2_set_plane_payload(vb, 0, min_t(unsigned long, pix_fmt->plane_fmt[0].sizeimage,
+						   vb2_plane_size(vb, 0)));
 	}
 
 	return 0;
@@ -1182,17 +1300,24 @@ static void hantro_buf_queue(struct vb2_buffer *vb)
 	if (V4L2_TYPE_IS_CAPTURE(vb->vb2_queue->type) &&
 	    vb2_is_streaming(vb->vb2_queue) &&
 	    v4l2_m2m_dst_buf_is_last(ctx->fh.m2m_ctx)) {
-		unsigned int i;
-
-		for (i = 0; i < vb->num_planes; i++)
-			vb2_set_plane_payload(vb, i, 0);
-
-		vbuf->field = V4L2_FIELD_NONE;
-		vbuf->sequence = ctx->sequence_cap++;
-
-		v4l2_m2m_last_buffer_done(ctx->fh.m2m_ctx, vbuf);
-		v4l2_event_queue_fh(&ctx->fh, &hantro_eos_event);
+		hantro_return_empty_last(ctx, vbuf);
+		if (!ctx->jpeg_src_chg)
+			v4l2_event_queue_fh(&ctx->fh, &hantro_eos_event);
 		return;
+	}
+
+	/* JPEG: announce the stream size with the first image, before CAPTURE is set up */
+	if (V4L2_TYPE_IS_OUTPUT(vb->vb2_queue->type) && ctx->jpeg_initial_evt) {
+		u32 w, h;
+
+		if (vb2_is_streaming(v4l2_m2m_get_dst_vq(ctx->fh.m2m_ctx)))
+			ctx->jpeg_initial_evt = false;
+		else if (!ctx->jpeg_src_chg_sub)
+			ctx->jpeg_initial_evt = false;
+		else if (!hantro_jpeg_dec_peek(vb, &w, &h)) {
+			ctx->jpeg_initial_evt = false;
+			hantro_jpeg_source_change(ctx, w, h);
+		}
 	}
 
 	v4l2_m2m_buf_queue(ctx->fh.m2m_ctx, vbuf);
@@ -1212,10 +1337,19 @@ static int hantro_start_streaming(struct vb2_queue *q, unsigned int count)
 
 	v4l2_m2m_update_start_streaming_state(ctx->fh.m2m_ctx, q);
 
-	if (V4L2_TYPE_IS_OUTPUT(q->type))
+	if (V4L2_TYPE_IS_OUTPUT(q->type)) {
 		ctx->sequence_out = 0;
-	else
+	} else {
 		ctx->sequence_cap = 0;
+		ctx->jpeg_src_chg = false;
+		ctx->jpeg_initial_evt = false;
+		if (ctx->jpeg_stop_pending) {
+			struct v4l2_decoder_cmd dc = { .cmd = V4L2_DEC_CMD_STOP };
+
+			ctx->jpeg_stop_pending = false;
+			v4l2_m2m_decoder_cmd(NULL, ctx->fh.m2m_ctx, &dc);
+		}
+	}
 
 	if (hantro_vq_is_coded(q)) {
 		enum hantro_codec_mode codec_mode;

@@ -186,7 +186,16 @@ static void device_run(void *priv)
 
 	v4l2_m2m_buf_copy_metadata(src, dst, true);
 
-	if (ctx->codec_ops->run(ctx))
+	ret = ctx->codec_ops->run(ctx);
+	if (ret == -EAGAIN) {
+		/* JPEG source change: nothing was started, the buffers stay queued */
+		pm_runtime_mark_last_busy(ctx->dev->dev);
+		pm_runtime_put_autosuspend(ctx->dev->dev);
+		clk_bulk_disable(ctx->dev->variant->num_clocks, ctx->dev->clocks);
+		v4l2_m2m_job_finish(ctx->dev->m2m_dev, ctx->fh.m2m_ctx);
+		return;
+	}
+	if (ret)
 		hantro_job_finish(ctx->dev, ctx, VB2_BUF_STATE_ERROR);
 
 	return;
@@ -195,8 +204,17 @@ err_cancel_job:
 	hantro_job_finish_no_pm(ctx->dev, ctx, VB2_BUF_STATE_ERROR);
 }
 
+/* No job while a JPEG source change waits for userspace to restart CAPTURE */
+static int hantro_job_ready(void *priv)
+{
+	struct hantro_ctx *ctx = priv;
+
+	return !ctx->jpeg_src_chg;
+}
+
 static const struct v4l2_m2m_ops vpu_m2m_ops = {
 	.device_run = device_run,
+	.job_ready = hantro_job_ready,
 };
 
 static int
