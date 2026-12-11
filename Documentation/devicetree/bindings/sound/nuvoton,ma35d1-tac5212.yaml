@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/sound/nuvoton,ma35d1-tac5212.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Nuvoton MA35D1 sound card with TI TAC5212 codec
+
+maintainers:
+  - Chi-Wen Weng <cwweng@nuvoton.com>
+
+description:
+  A single I2S link in which the MA35D1 supplies the bit and frame clocks and
+  the TAC5212 consumes them.
+
+allOf:
+  - $ref: sound-card-common.yaml#
+
+properties:
+  compatible:
+    const: nuvoton,ma35d1-tac5212
+
+  i2s-controller:
+    $ref: /schemas/types.yaml#/definitions/phandle
+    description: Phandle to the MA35D1 I2S controller and its DMAengine PCM.
+
+  audio-codec:
+    $ref: /schemas/types.yaml#/definitions/phandle
+    description: Phandle to the TAC5212 codec.
+
+required:
+  - compatible
+  - i2s-controller
+  - audio-codec
+
+unevaluatedProperties: false
+
+examples:
+  - |
+    sound {
+        compatible = "nuvoton,ma35d1-tac5212";
+        model = "MA35D1-TAC5212";
+        i2s-controller = <&i2s1>;
+        audio-codec = <&tac5212>;
+    };

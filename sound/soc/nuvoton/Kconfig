@@ -13,3 +13,11 @@ config SND_SOC_MA35D1
 	  Select Y if you have such device.
 	  If unsure select "N".
 
+config SND_SOC_MA35D1_TAC5212
+	tristate "MA35D1 sound card with a TI TAC5212 codec"
+	depends on SND_SOC_MA35D1 && OF
+	help
+	  Enable the board-level link between the MA35D1 I2S controller
+	  and a TI TAC5212 codec. A compatible TAC5212 codec driver must
+	  also be enabled.
+
