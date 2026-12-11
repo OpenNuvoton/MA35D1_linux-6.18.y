@@ -26,14 +26,6 @@
 		bootargs = "root=/dev/mmcblk1p1 rootfstype=ext4 rw rootwait console=ttyS0,115200n8 rdinit=/sbin/init mem=128M";
 	};
 
-	reserved-memory {
-		display_buf: display_buf@0 {
-			compatible = "shared-dma-pool";
-			reg = <0x0 0x84FF0000 0x0 0x1010000>; /* 17MiB */
-			no-map;
-		};
-	};
-
 	gpio_keys_test {
 		compatible = "gpio-keys";
 		status = "okay";
@@ -247,7 +239,6 @@
 &display {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_display0>;
-	memory-region = <&display_buf>;
 	status = "okay";
 };
 

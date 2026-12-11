@@ -23,11 +23,6 @@
 	};
 
 	reserved-memory {
-		display_buf: display_buf@0 {
-			compatible = "shared-dma-pool";
-			reg = <0x0 0x8C800000 0x0 0x3000000>; /* 48MiB */
-			no-map;
-		};
 		rproc_buf: rproc_buf@0 {
 			reg = <0x0 0x80020000 0x0 0x60000>; /* 384KB */
 			no-map;
@@ -312,7 +307,6 @@
 &display {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_display0>;
-	memory-region = <&display_buf>;
 	status = "okay";
 };
 
