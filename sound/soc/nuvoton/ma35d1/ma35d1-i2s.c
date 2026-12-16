@@ -251,9 +251,9 @@ static int ma35d1_i2s_hw_params(struct snd_pcm_substream *substream,
 		break;
 	case SNDRV_PCM_FORMAT_S24_LE:
 		ctl0 = MA35D1_I2S_CTL0_DATWIDTH_24 |
-		       MA35D1_I2S_CTL0_CHWIDTH_24;
+		       MA35D1_I2S_CTL0_CHWIDTH_32;
 		ctl1 = 0;
-		channel_width = 24;
+		channel_width = 32;
 		dma_width = DMA_SLAVE_BUSWIDTH_4_BYTES;
 		break;
 	case SNDRV_PCM_FORMAT_S32_LE:
