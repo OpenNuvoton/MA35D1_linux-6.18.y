@@ -17,6 +17,19 @@ description: |
 
 allOf:
   - $ref: dai-common.yaml#
+  - if:
+      required:
+        - clock-names
+    then:
+      properties:
+        compatible:
+          const: nuvoton,ma35d1-i2s
+        clocks:
+          minItems: 2
+    else:
+      properties:
+        clocks:
+          maxItems: 1
 
 properties:
   compatible:
@@ -32,7 +45,18 @@ properties:
     maxItems: 1
 
   clocks:
-    maxItems: 1
+    minItems: 1
+    items:
+      - description: I2S controller gate clock
+      - description: Dedicated fractional APLL feeding the I2S clock mux
+
+  clock-names:
+    items:
+      - const: i2s
+      - const: apll
+    description:
+      Supply both names to permit APLL rate changes on an MA35D1 board
+      that does not use APLL for SDH1 or other non-audio peripherals.
 
   resets:
     maxItems: 1

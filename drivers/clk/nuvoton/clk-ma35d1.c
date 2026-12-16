@@ -207,6 +207,7 @@ static int ma35d1_clocks_probe(struct platform_device *pdev)
 	struct regmap *regmap;
 	u32 pllmode[5] = { 0, 0, 0, 0, 0 };
 	u32 pllfreq[5] = { 0, 0, 0, 0, 0 };
+	bool audio_apll;
 
 	dev_info(&pdev->dev, "Nuvoton MA35D1 Clock Driver\n");
 	ma35d1_hw_data = devm_kzalloc(&pdev->dev,
@@ -247,24 +248,33 @@ static int ma35d1_clocks_probe(struct platform_device *pdev)
 	of_property_read_u32_array(clk_node, "assigned-clock-rates", pllfreq,
 				   ARRAY_SIZE(pllfreq));
 
+	audio_apll = IS_ENABLED(CONFIG_SND_SOC_MA35D1_DYNAMIC_APLL) &&
+		     pllmode[2] == VSIPLL_FRACTIONAL_MODE &&
+		     of_device_is_compatible(clk_node, "nuvoton,ma35d1-clk");
+
 	/* SMIC PLL */
 	hws[CAPLL] = ma35d1_reg_clk_pll(MA35D1_CAPLL, pllmode[0], "capll", "hxt",
-					pllfreq[0], clk_base + REG_CLK_PLL0CTL0, regmap);
+					pllfreq[0], clk_base + REG_CLK_PLL0CTL0,
+					regmap, false);
 
 	hws[SYSPLL] = ma35d1_clk_fixed("syspll", 180000000);
 
 	/* VSI PLL */
 	hws[DDRPLL] = ma35d1_reg_clk_pll(MA35D1_DDRPLL, pllmode[1], "ddrpll", "hxt",
-					 pllfreq[1], clk_base + REG_CLK_PLL2CTL0, regmap);
+					 pllfreq[1], clk_base + REG_CLK_PLL2CTL0,
+					 regmap, false);
 
 	hws[APLL] = ma35d1_reg_clk_pll(MA35D1_APLL, pllmode[2], "apll", "hxt",
-				       pllfreq[2], clk_base + REG_CLK_PLL3CTL0, regmap);
+				       pllfreq[2], clk_base + REG_CLK_PLL3CTL0,
+				       regmap, audio_apll);
 
 	hws[EPLL] = ma35d1_reg_clk_pll(MA35D1_EPLL, pllmode[3], "epll", "hxt",
-				       pllfreq[3], clk_base + REG_CLK_PLL4CTL0, regmap);
+				       pllfreq[3], clk_base + REG_CLK_PLL4CTL0,
+				       regmap, false);
 
 	hws[VPLL] = ma35d1_reg_clk_pll(MA35D1_VPLL, pllmode[4], "vpll", "hxt",
-				       pllfreq[4], clk_base + REG_CLK_PLL5CTL0, regmap);
+				       pllfreq[4], clk_base + REG_CLK_PLL5CTL0,
+				       regmap, false);
 
 	hws[EPLL_DIV2] = ma35d1_clk_fixed_factor("epll_div2", "epll", 1, 2);
 	hws[EPLL_DIV4] = ma35d1_clk_fixed_factor("epll_div4", "epll", 1, 4);

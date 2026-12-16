@@ -8,12 +8,14 @@
 #include <linux/bitfield.h>
 #include <linux/bits.h>
 #include <linux/clk.h>
+#include <linux/clk-provider.h>
 #include <linux/device.h>
 #include <linux/dmaengine.h>
 #include <linux/gpio/consumer.h>
 #include <linux/io.h>
 #include <linux/math64.h>
 #include <linux/module.h>
+#include <linux/mutex.h>
 #include <linux/platform_data/dma-ma35d1.h>
 #include <linux/platform_device.h>
 #include <linux/property.h>
@@ -64,6 +66,8 @@
 
 #define MA35D1_I2S_DEFAULT_MCLK		12000000U
 #define MA35D1_I2S_FRAME_SLOTS		2U
+#define MA35D1_APLL_RATE_44K1		180633600UL
+#define MA35D1_APLL_RATE_48K		196608000UL
 
 #define MA35D1_I2S_FORMATS	(SNDRV_PCM_FMTBIT_S16_LE | \
 				 SNDRV_PCM_FMTBIT_S24_LE | \
@@ -72,7 +76,10 @@
 struct ma35d1_i2s {
 	void __iomem *base;
 	struct clk *clk;
+	struct clk *apll;
 	struct device *dev;
+	/* Serializes sleepable clock changes against PCM setup and teardown. */
+	struct mutex clock_lock;
 	/* Protects register updates and active/configured stream tracking. */
 	spinlock_t lock;
 
@@ -86,6 +93,8 @@ struct ma35d1_i2s {
 	unsigned int configured_streams;
 	snd_pcm_format_t configured_format;
 	bool is_master;
+	bool clk_enabled;
+	bool fixed_mclk;
 };
 
 static u32 ma35d1_i2s_read(struct ma35d1_i2s *i2s, unsigned int reg)
@@ -132,7 +141,9 @@ static int ma35d1_i2s_set_sysclk(struct snd_soc_dai *dai, int clk_id,
 	if (freq && freq != MA35D1_I2S_DEFAULT_MCLK)
 		return -EINVAL;
 
+	guard(mutex)(&i2s->clock_lock);
 	i2s->mclk_rate = freq ? freq : MA35D1_I2S_DEFAULT_MCLK;
+	i2s->fixed_mclk = !!freq;
 
 	return 0;
 }
@@ -142,6 +153,7 @@ static int ma35d1_i2s_set_fmt(struct snd_soc_dai *dai, unsigned int fmt)
 	struct ma35d1_i2s *i2s = dev_get_drvdata(dai->dev);
 	unsigned long flags;
 	u32 value;
+	int ret;
 
 	switch (fmt & SND_SOC_DAIFMT_FORMAT_MASK) {
 	case SND_SOC_DAIFMT_I2S:
@@ -160,18 +172,24 @@ static int ma35d1_i2s_set_fmt(struct snd_soc_dai *dai, unsigned int fmt)
 	if ((fmt & SND_SOC_DAIFMT_INV_MASK) != SND_SOC_DAIFMT_NB_NF)
 		return -EINVAL;
 
+	guard(mutex)(&i2s->clock_lock);
 	switch (fmt & SND_SOC_DAIFMT_CLOCK_PROVIDER_MASK) {
 	case SND_SOC_DAIFMT_BP_FP:
-		i2s->is_master = true;
 		break;
 	case SND_SOC_DAIFMT_BC_FC:
-		i2s->is_master = false;
 		value |= MA35D1_I2S_CTL0_SLAVE;
 		break;
 	default:
 		return -EINVAL;
 	}
 
+	if (i2s->apll) {
+		ret = clk_prepare_enable(i2s->clk);
+		if (ret)
+			return ret;
+	}
+
+	i2s->is_master = !(value & MA35D1_I2S_CTL0_SLAVE);
 	spin_lock_irqsave(&i2s->lock, flags);
 	ma35d1_i2s_update_bits(i2s, MA35D1_I2S_CTL0,
 			       MA35D1_I2S_CTL0_FORMAT_MASK |
@@ -179,12 +197,95 @@ static int ma35d1_i2s_set_fmt(struct snd_soc_dai *dai, unsigned int fmt)
 			       value);
 	spin_unlock_irqrestore(&i2s->lock, flags);
 
+	if (i2s->apll)
+		clk_disable_unprepare(i2s->clk);
+
+	return 0;
+}
+
+static void ma35d1_i2s_disable_clk(void *data)
+{
+	struct ma35d1_i2s *i2s = data;
+
+	if (!i2s->clk_enabled)
+		return;
+
+	clk_disable_unprepare(i2s->clk);
+	if (i2s->apll)
+		clk_rate_exclusive_put(i2s->clk);
+	i2s->clk_enabled = false;
+}
+
+static int ma35d1_i2s_enable_clk(struct ma35d1_i2s *i2s)
+{
+	int ret;
+
+	ret = clk_prepare_enable(i2s->clk);
+	if (ret)
+		return ret;
+
+	if (i2s->apll) {
+		ret = clk_rate_exclusive_get(i2s->clk);
+		if (ret) {
+			clk_disable_unprepare(i2s->clk);
+			return ret;
+		}
+	}
+
+	i2s->clk_enabled = true;
+	return 0;
+}
+
+static bool ma35d1_i2s_apll_parent(struct ma35d1_i2s *i2s)
+{
+	/* The I2S gate is fed by a mux whose parent must be APLL. */
+	return clk_is_match(clk_get_parent(clk_get_parent(i2s->clk)), i2s->apll);
+}
+
+static int ma35d1_i2s_configure_apll(struct ma35d1_i2s *i2s,
+				     unsigned long target_rate)
+{
+	int ret;
+
+	if (!ma35d1_i2s_apll_parent(i2s))
+		return -EINVAL;
+
+	/*
+	 * Only an unprepared APLL can change rate. Keep this port's gate
+	 * unprepared until then so CCF can reject the change if another
+	 * port or a non-audio device is still using the PLL.
+	 */
+	if (target_rate && clk_get_rate(i2s->apll) != target_rate) {
+		if (i2s->clk_enabled)
+			return -EBUSY;
+
+		ret = clk_set_rate(i2s->apll, target_rate);
+		if (ret)
+			return ret;
+	}
+
+	if (i2s->clk_enabled)
+		return 0;
+
+	ret = ma35d1_i2s_enable_clk(i2s);
+	if (ret)
+		return ret;
+
+	if (!ma35d1_i2s_apll_parent(i2s) ||
+	    (target_rate && clk_get_rate(i2s->clk) != target_rate)) {
+		ma35d1_i2s_disable_clk(i2s);
+		return -EIO;
+	}
+
+	dev_dbg(i2s->dev, "I2S clock from APLL: %lu Hz\n", clk_get_rate(i2s->clk));
+
 	return 0;
 }
 
 static int ma35d1_i2s_calc_clkdiv(struct ma35d1_i2s *i2s,
 				  unsigned int rate,
 				  unsigned int channel_width,
+				  unsigned int mclk_rate,
 				  u32 *clkdiv)
 {
 	unsigned long parent_rate;
@@ -193,14 +294,14 @@ static int ma35d1_i2s_calc_clkdiv(struct ma35d1_i2s *i2s,
 	u64 bclk;
 
 	parent_rate = clk_get_rate(i2s->clk);
-	if (!parent_rate || !i2s->mclk_rate)
+	if (!parent_rate || !mclk_rate)
 		return -EINVAL;
 
-	if (parent_rate == i2s->mclk_rate) {
+	if (parent_rate == mclk_rate) {
 		mclk_div = 0;
 	} else {
 		mclk_div = DIV_ROUND_CLOSEST_ULL(parent_rate,
-						 2ULL * i2s->mclk_rate);
+						 2ULL * mclk_rate);
 		if (!mclk_div)
 			return -EINVAL;
 	}
@@ -231,9 +332,12 @@ static int ma35d1_i2s_hw_params(struct snd_pcm_substream *substream,
 	struct snd_dmaengine_dai_dma_data *dma_data;
 	unsigned int stream_bit = BIT(substream->stream);
 	unsigned int channels = params_channels(params);
+	unsigned int rate = params_rate(params);
 	unsigned int channel_width;
+	unsigned int mclk_rate;
 	enum dma_slave_buswidth dma_width;
 	snd_pcm_format_t format = params_format(params);
+	unsigned long apll_rate = 0;
 	unsigned long flags;
 	u32 ctl0;
 	u32 ctl1;
@@ -272,21 +376,44 @@ static int ma35d1_i2s_hw_params(struct snd_pcm_substream *substream,
 	else if (channels != 2)
 		return -EINVAL;
 
-	ret = ma35d1_i2s_calc_clkdiv(i2s, params_rate(params),
-				     channel_width, &clkdiv);
+	guard(mutex)(&i2s->clock_lock);
+	if ((i2s->configured_streams & ~stream_bit) &&
+	    i2s->configured_format != format)
+		return -EINVAL;
+
+	mclk_rate = i2s->mclk_rate;
+	if (i2s->apll) {
+		if (i2s->is_master) {
+			if (i2s->fixed_mclk) {
+				dev_err(i2s->dev, "runtime APLL requires a variable MCLK\n");
+				return -EINVAL;
+			}
+
+			/* The advertised rates are all in one of these families. */
+			apll_rate = rate % 11025 ? MA35D1_APLL_RATE_48K :
+						  MA35D1_APLL_RATE_44K1;
+			mclk_rate = apll_rate / 16;
+		}
+
+		ret = ma35d1_i2s_configure_apll(i2s, apll_rate);
+		if (ret) {
+			dev_err(i2s->dev, "cannot configure APLL for %u Hz: %d\n",
+				rate, ret);
+			return ret;
+		}
+	}
+
+	ret = ma35d1_i2s_calc_clkdiv(i2s, rate, channel_width, mclk_rate, &clkdiv);
 	if (ret) {
 		dev_err(i2s->dev,
 			"cannot derive clocks for %u Hz, %u-bit channels and %u Hz MCLK\n",
-			params_rate(params), channel_width, i2s->mclk_rate);
+			rate, channel_width, mclk_rate);
+		if (i2s->apll && !i2s->configured_streams)
+			ma35d1_i2s_disable_clk(i2s);
 		return ret;
 	}
 
 	spin_lock_irqsave(&i2s->lock, flags);
-	if ((i2s->configured_streams & ~stream_bit) &&
-	    i2s->configured_format != format) {
-		spin_unlock_irqrestore(&i2s->lock, flags);
-		return -EINVAL;
-	}
 
 	dma_data = substream->stream == SNDRV_PCM_STREAM_PLAYBACK ?
 		   &i2s->dma_tx : &i2s->dma_rx;
@@ -317,9 +444,13 @@ static int ma35d1_i2s_hw_free(struct snd_pcm_substream *substream,
 	struct ma35d1_i2s *i2s = dev_get_drvdata(dai->dev);
 	unsigned long flags;
 
+	guard(mutex)(&i2s->clock_lock);
 	spin_lock_irqsave(&i2s->lock, flags);
 	i2s->configured_streams &= ~BIT(substream->stream);
 	spin_unlock_irqrestore(&i2s->lock, flags);
+
+	if (i2s->apll && !i2s->configured_streams)
+		ma35d1_i2s_disable_clk(i2s);
 
 	return 0;
 }
@@ -348,6 +479,11 @@ static int ma35d1_i2s_trigger(struct snd_pcm_substream *substream, int cmd,
 	case SNDRV_PCM_TRIGGER_START:
 	case SNDRV_PCM_TRIGGER_RESUME:
 	case SNDRV_PCM_TRIGGER_PAUSE_RELEASE:
+		if (i2s->apll && !(i2s->configured_streams & stream_bit)) {
+			spin_unlock_irqrestore(&i2s->lock, flags);
+			return -EINVAL;
+		}
+
 		ma35d1_i2s_update_bits(i2s, MA35D1_I2S_CTL0, clear, clear);
 
 		i2s->active_streams |= stream_bit;
@@ -361,6 +497,9 @@ static int ma35d1_i2s_trigger(struct snd_pcm_substream *substream, int cmd,
 	case SNDRV_PCM_TRIGGER_STOP:
 	case SNDRV_PCM_TRIGGER_SUSPEND:
 	case SNDRV_PCM_TRIGGER_PAUSE_PUSH:
+		if (i2s->apll && !(i2s->configured_streams & stream_bit))
+			break;
+
 		i2s->active_streams &= ~stream_bit;
 		value = i2s->active_streams ? 0 :
 			MA35D1_I2S_CTL0_I2SEN | MA35D1_I2S_CTL0_MCLKEN;
@@ -467,16 +606,38 @@ static int ma35d1_i2s_probe(struct platform_device *pdev)
 	i2s->dev = dev;
 	i2s->mclk_rate = MA35D1_I2S_DEFAULT_MCLK;
 	i2s->is_master = true;
+	mutex_init(&i2s->clock_lock);
 	spin_lock_init(&i2s->lock);
 
 	i2s->base = devm_platform_get_and_ioremap_resource(pdev, 0, &res);
 	if (IS_ERR(i2s->base))
 		return PTR_ERR(i2s->base);
 
-	i2s->clk = devm_clk_get_enabled(dev, NULL);
+	i2s->clk = devm_clk_get(dev, NULL);
 	if (IS_ERR(i2s->clk))
 		return dev_err_probe(dev, PTR_ERR(i2s->clk),
-				     "failed to get and enable I2S clock\n");
+				     "failed to get I2S clock\n");
+
+	if (IS_ENABLED(CONFIG_SND_SOC_MA35D1_DYNAMIC_APLL)) {
+		i2s->apll = devm_clk_get_optional(dev, "apll");
+		if (IS_ERR(i2s->apll))
+			return dev_err_probe(dev, PTR_ERR(i2s->apll),
+					     "failed to get audio PLL\n");
+
+		if (i2s->apll &&
+		    (!(clk_hw_get_flags(__clk_get_hw(i2s->apll)) & CLK_SET_RATE_GATE) ||
+		     !ma35d1_i2s_apll_parent(i2s)))
+			return dev_err_probe(dev, -EINVAL,
+					     "I2S requires a rate-gated fractional APLL parent\n");
+	}
+
+	ret = ma35d1_i2s_enable_clk(i2s);
+	if (ret)
+		return dev_err_probe(dev, ret, "failed to enable I2S clock\n");
+
+	ret = devm_add_action_or_reset(dev, ma35d1_i2s_disable_clk, i2s);
+	if (ret)
+		return ret;
 
 	reset = devm_reset_control_get_optional_exclusive(dev, NULL);
 	if (IS_ERR(reset))
@@ -541,6 +702,9 @@ static int ma35d1_i2s_probe(struct platform_device *pdev)
 			       MA35D1_I2S_CTL1_PB16ORD |
 			       MA35D1_I2S_CTL1_PBWIDTH,
 			       MA35D1_I2S_CTL1_PBWIDTH);
+
+	if (i2s->apll)
+		ma35d1_i2s_disable_clk(i2s);
 
 	ret = devm_snd_soc_register_component(dev, &ma35d1_i2s_component,
 					      &ma35d1_i2s_dai, 1);

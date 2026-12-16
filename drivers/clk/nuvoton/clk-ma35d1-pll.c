@@ -10,6 +10,8 @@
 #include <linux/clk.h>
 #include <linux/clk-provider.h>
 #include <linux/io.h>
+#include <linux/iopoll.h>
+#include <linux/math64.h>
 #include <linux/slab.h>
 #include <linux/bitfield.h>
 
@@ -32,11 +34,14 @@
 #define PLLXCTL1_OUTDIV_MSK	GENMASK(6, 4)
 #define PLLXCTL1_FRAC_MSK	GENMASK(31, 8)
 #define PLLXCTL2_SLOPE_MSK	GENMASK(23, 0)
+#define MA35D1_APLL_STABLE	BIT(10)
+#define MA35D1_PLL_FRAC_BITS	24
 
 struct ma35d1_clk_pll {
 	struct clk_hw hw;
 	u8 type;
 	u8 mode;
+	bool audio_apll;
 	unsigned long rate;
 	void __iomem *ctl0_base;
 	void __iomem *ctl1_base;
@@ -259,6 +264,51 @@ search_done:
 	return fclko_best * 1000;
 }
 
+static unsigned long ma35d1_apll_frac_rate(unsigned long parent_rate,
+					  u32 m, u32 p, u64 feedback)
+{
+	return DIV64_U64_ROUND_CLOSEST(parent_rate * feedback,
+				      (u64)m * p << MA35D1_PLL_FRAC_BITS);
+}
+
+static unsigned long ma35d1_apll_calc_rate(unsigned long rate,
+					  unsigned long parent_rate, u32 *reg)
+{
+	u64 vco, feedback;
+	u32 m, n, p, frac;
+
+	if (rate < VSIPLL_FCLKO_MIN_FREQ || rate > VSIPLL_FCLKO_MAX_FREQ ||
+	    parent_rate < VSIPLL_FREFDIVM_MIN_FREQ1 ||
+	    parent_rate > VSIPLL_FREF_MAX_FREQ)
+		return 0;
+
+	m = DIV_ROUND_UP(parent_rate, VSIPLL_FREFDIVM_MAX_FREQ);
+	if (parent_rate < m * VSIPLL_FREFDIVM_MIN_FREQ1)
+		return 0;
+
+	p = DIV_ROUND_UP(VSIPLL_FCLK_MIN_FREQ, rate);
+	vco = (u64)rate * p;
+	if (p > OUTDIV_MAX || vco > VSIPLL_FCLK_MAX_FREQ)
+		return 0;
+
+	feedback = DIV_ROUND_CLOSEST_ULL(vco * m << MA35D1_PLL_FRAC_BITS,
+					 parent_rate);
+	n = feedback >> MA35D1_PLL_FRAC_BITS;
+	if (n < FBDIV_MIN || n > FBDIV_MAX)
+		return 0;
+
+	if (reg) {
+		frac = feedback & (BIT(MA35D1_PLL_FRAC_BITS) - 1);
+		reg[0] = FIELD_PREP(PLLXCTL0_MODE_MSK, VSIPLL_FRACTIONAL_MODE) |
+			 FIELD_PREP(PLLXCTL0_INDIV_MSK, m) |
+			 FIELD_PREP(PLLXCTL0_FBDIV_MSK, n);
+		reg[1] = FIELD_PREP(PLLXCTL1_OUTDIV_MSK, p) |
+			 FIELD_PREP(PLLXCTL1_FRAC_MSK, frac);
+	}
+
+	return ma35d1_apll_frac_rate(parent_rate, m, p, feedback);
+}
+
 static unsigned long clk_set_pll_freq(struct ma35d1_clk_pll *pll,
 				      unsigned long pll_src_clk,
 				      unsigned long pll_freq)
@@ -276,6 +326,14 @@ static unsigned long clk_set_pll_freq(struct ma35d1_clk_pll *pll,
 		val_ctl0 = reg[0] | (VSIPLL_INTEGER_MODE << VSIPLLCTL0_MODE_POS);
 		break;
 	case VSIPLL_FRACTIONAL_MODE:
+		if (pll->audio_apll) {
+			pll_clk = ma35d1_apll_calc_rate(pll_freq, pll_src_clk, reg);
+			if (!pll_clk)
+				return 0;
+			val_ctl0 = reg[0];
+			break;
+		}
+		fallthrough;
 	case VSIPLL_SS_MODE:
 		pll_clk = ma35d1_pll_frac_mode_find_closest(pll, pll_freq,
 							    pll_src_clk, reg,
@@ -318,6 +376,18 @@ static unsigned long clk_get_pll_freq_vsipll(struct ma35d1_clk_pll *pll,
 	n = FIELD_GET(PLLXCTL0_FBDIV_MSK, val_ctl0);
 	m = FIELD_GET(PLLXCTL0_INDIV_MSK, val_ctl0);
 	p = FIELD_GET(PLLXCTL1_OUTDIV_MSK, val_ctl1);
+
+	if (pll->audio_apll) {
+		if (!m || !p)
+			return 0;
+
+		if (FIELD_GET(PLLXCTL0_MODE_MSK, val_ctl0) == VSIPLL_INTEGER_MODE)
+			return pll_src_clk * n / (m * p);
+
+		x = FIELD_GET(PLLXCTL1_FRAC_MSK, val_ctl1);
+		return ma35d1_apll_frac_rate(pll_src_clk, m, p,
+					    ((u64)n << MA35D1_PLL_FRAC_BITS) | x);
+	}
 
 	if (pll->mode == VSIPLL_INTEGER_MODE) {
 		pll_clk = pll_src_clk * n;
@@ -390,6 +460,14 @@ static unsigned long ma35d1_clk_pll_recalc_rate(struct clk_hw *hw,
 static long ma35d1_clk_pll_round_rate(struct clk_hw *hw, unsigned long rate,
 				      unsigned long *prate)
 {
+	struct ma35d1_clk_pll *pll = to_ma35d1_clk_pll(hw);
+
+	if (pll->audio_apll) {
+		rate = ma35d1_apll_calc_rate(rate, *prate, NULL);
+		if (!rate)
+			return -EINVAL;
+	}
+
 	return rate;
 }
 
@@ -405,7 +483,9 @@ static int ma35d1_clk_pll_is_prepared(struct clk_hw *hw)
 static int ma35d1_clk_pll_prepare(struct clk_hw *hw)
 {
 	struct ma35d1_clk_pll *pll = to_ma35d1_clk_pll(hw);
+	void __iomem *status;
 	u32 val;
+	int ret;
 
 	if (pll->type == MA35D1_CAPLL || pll->type == MA35D1_DDRPLL) {
 		pr_warn("Nuvoton MA35D1 CAPLL/DDRPLL Enable Only.\n");
@@ -418,6 +498,19 @@ static int ma35d1_clk_pll_prepare(struct clk_hw *hw)
 	__raw_writel(val, pll->ctl1_base);
 	clk_lock_reg(pll);
 
+	if (pll->audio_apll) {
+		status = pll->ctl0_base - REG_CLK_PLL3CTL0 + REG_CLK_STATUS;
+		ret = readl_poll_timeout(status, val, val & MA35D1_APLL_STABLE,
+					 1, 1000);
+		if (ret) {
+			clk_unlock_reg(pll);
+			val = __raw_readl(pll->ctl1_base);
+			__raw_writel(val | VSIPLLCTL1_PD_MSK, pll->ctl1_base);
+			clk_lock_reg(pll);
+			return ret;
+		}
+	}
+
 	return 0;
 }
 
@@ -429,9 +522,13 @@ static void ma35d1_clk_pll_unprepare(struct clk_hw *hw)
 	if (pll->type == MA35D1_CAPLL || pll->type == MA35D1_DDRPLL) {
 		pr_warn("Nuvoton MA35D1 CAPLL/DDRPLL Cannot disable.\n");
 	} else {
+		if (pll->audio_apll)
+			clk_unlock_reg(pll);
 		val = __raw_readl(pll->ctl1_base);
 		val |= VSIPLLCTL1_PD_MSK;
 		__raw_writel(val, pll->ctl1_base);
+		if (pll->audio_apll)
+			clk_lock_reg(pll);
 	}
 }
 
@@ -447,7 +544,8 @@ static const struct clk_ops ma35d1_clk_pll_ops = {
 struct clk_hw *ma35d1_reg_clk_pll(enum ma35d1_pll_type type,
 				  u8 u8mode, const char *name,
 				  const char *parent, unsigned long target_freq,
-				  void __iomem *base, struct regmap *regmap)
+				  void __iomem *base, struct regmap *regmap,
+				  bool audio_apll)
 {
 	struct ma35d1_clk_pll *pll;
 	struct clk_hw *hw;
@@ -460,6 +558,7 @@ struct clk_hw *ma35d1_reg_clk_pll(enum ma35d1_pll_type type,
 
 	pll->type = type;
 	pll->mode = u8mode;
+	pll->audio_apll = audio_apll;
 	pll->rate = target_freq;
 	pll->ctl0_base = base + VSIPLL_CTL0;
 	pll->ctl1_base = base + VSIPLL_CTL1;
@@ -467,7 +566,7 @@ struct clk_hw *ma35d1_reg_clk_pll(enum ma35d1_pll_type type,
 	pll->regmap = regmap;
 
 	init.name = name;
-	init.flags = 0;
+	init.flags = audio_apll ? CLK_SET_RATE_GATE : 0;
 	init.parent_names = &parent;
 	init.num_parents = 1;
 

@@ -13,6 +13,29 @@ config SND_SOC_MA35D1
 	  Select Y if you have such device.
 	  If unsure select "N".
 
+config SND_SOC_MA35D1_DYNAMIC_APLL
+	bool "Allow runtime APLL rate changes for MA35D1 I2S (EXPERIMENTAL)"
+	depends on SND_SOC_MA35D1 && (ARCH_MA35D1 || CLK_MA35D1)
+	help
+	  Allow a CPU clock-provider I2S port to retune the audio PLL at
+	  PCM hardware setup for the 44.1 kHz and 48 kHz rate families.
+	  This does not add any new PCM sample rates.
+
+	  This feature is experimental. It has been tested for playback
+	  only. Capture, full duplex, slave mode, suspend/resume and
+	  sharing APLL between I2S ports have not been validated.
+
+	  Opt in per board: set APLL to fractional mode, select it as the
+	  I2S clock parent, and describe the "i2s" and "apll" clocks in the
+	  I2S node. Move SDH1 (including boot eMMC), CAN and any other
+	  non-audio users off APLL before enabling this feature. With this
+	  option enabled, a prepared fractional APLL cannot change rate,
+	  even if the device holding the clock is idle.
+
+	  MCLK can change with the sample rate family; do not opt in if
+	  the codec needs a fixed MCLK from this I2S controller.
+	  If unsure, say N.
+
 config SND_SOC_MA35D1_TAC5212
 	tristate "MA35D1 sound card with a TI TAC5212 codec"
 	depends on SND_SOC_MA35D1 && OF
