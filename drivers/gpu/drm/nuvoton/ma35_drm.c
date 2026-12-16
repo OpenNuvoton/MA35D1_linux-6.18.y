@@ -9,6 +9,7 @@
 
 #include <linux/bitfield.h>
 #include <linux/clk.h>
+#include <linux/delay.h>
 #include <linux/mfd/syscon.h>
 #include <linux/module.h>
 #include <linux/of.h>
@@ -16,6 +17,7 @@
 #include <linux/of_reserved_mem.h>
 #include <linux/platform_device.h>
 #include <linux/regmap.h>
+#include <linux/reset.h>
 #include <linux/types.h>
 #include <linux/pm_runtime.h>
 
@@ -203,6 +205,31 @@ static int ma35_clocks_prepare(struct ma35_drm *priv)
 	return 0;
 }
 
+static int ma35_reset_if_idle(struct ma35_drm *priv)
+{
+	struct device *dev = priv->drm_dev.dev;
+	struct reset_control *rstc;
+	u32 panel = 0;
+
+	rstc = devm_reset_control_get_optional_exclusive(dev, NULL);
+	if (IS_ERR(rstc))
+		return dev_err_probe(dev, PTR_ERR(rstc), "Failed to get reset\n");
+	if (!rstc)
+		return 0;
+
+	regmap_read(priv->regmap, MA35_PANEL_CONFIG, &panel);
+	if (panel & MA35_PANEL_DATA_ENABLE_ENABLE) {
+		dev_info(dev, "display active, skipping reset\n");
+		return 0;
+	}
+
+	reset_control_assert(rstc);
+	usleep_range(10, 20);
+	reset_control_deassert(rstc);
+
+	return 0;
+}
+
 static int ma35_clocks_unprepare(struct ma35_drm *priv)
 {
 	struct clk **clocks[] = {
@@ -295,6 +322,10 @@ static int ma35_drm_probe(struct platform_device *pdev)
 		drm_err(drm_dev, "Failed to prepare clocks\n");
 		goto error_reserved_mem;
 	}
+
+	ret = ma35_reset_if_idle(priv);
+	if (ret)
+		goto error_clocks;
 
 	ret = devm_request_irq(dev, irq, ma35_drm_irq_handler, 0,
 			       dev_name(dev), priv);
