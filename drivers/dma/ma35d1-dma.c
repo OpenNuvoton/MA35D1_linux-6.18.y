@@ -378,7 +378,8 @@ static struct dma_async_tx_descriptor *ma35d1_prep_slave_sg(struct dma_chan *cha
 	for_each_sg(sgl, sgent, sg_len, i) {
 		d->sg[i].ctl =
 		    (ch->runtime_ctrl |
-		     PDMA_TXCNT(sg_dma_len(sgent) - 1UL) | PDMA_TBINTDIS | PDMA_OP_SCATTER);
+		     PDMA_TXCNT((sg_dma_len(sgent) / ch->runtime_width) - 1UL) |
+		     PDMA_TBINTDIS | PDMA_OP_SCATTER);
 		if (dir == DMA_MEM_TO_DEV) {
 			d->sg[i].src = sg_dma_address(sgent);
 			d->sg[i].dst = ch->runtime_addr;
