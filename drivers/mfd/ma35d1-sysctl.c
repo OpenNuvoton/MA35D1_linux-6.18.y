@@ -12,6 +12,7 @@
 #include <linux/of.h>
 #include <linux/of_device.h>
 #include <linux/platform_device.h>
+#include <linux/spinlock.h>
 #include <linux/mfd/ma35d1-sys.h>
 
 struct reg_protect {
@@ -21,6 +22,12 @@ struct reg_protect {
 };
 
 static struct reg_protect rp;
+
+bool ma35d1_sysctrl_ready(void)
+{
+	/* Pair with probe's release store so the lock is initialized. */
+	return smp_load_acquire(&rp.regmap) != NULL;
+}
 
 void ma35d1_reg_unlock(void)
 {
@@ -59,6 +66,7 @@ EXPORT_SYMBOL(ma35d1_reg_lock);
 static int ma35d1_sysctrl_probe(struct platform_device *pdev)
 {
 	struct device_node *np = pdev->dev.of_node;
+	struct regmap *regmap;
 
 	if (!np) {
 		dev_err(&pdev->dev, "Device tree node not found\n");
@@ -67,17 +75,19 @@ static int ma35d1_sysctrl_probe(struct platform_device *pdev)
 
 	platform_set_drvdata(pdev, &rp);
 
-	rp.regmap = syscon_regmap_lookup_by_phandle(np, "nuvoton,ma35d1-sys");
-	if (IS_ERR(rp.regmap))
-		rp.regmap = syscon_regmap_lookup_by_phandle(np, "nuvoton,ma35d0-sys");
-	if (IS_ERR(rp.regmap))
-		rp.regmap = syscon_regmap_lookup_by_phandle(np, "nuvoton,ma35h0-sys");
-	if (IS_ERR(rp.regmap)) {
+	regmap = syscon_regmap_lookup_by_phandle(np, "nuvoton,ma35d1-sys");
+	if (IS_ERR(regmap))
+		regmap = syscon_regmap_lookup_by_phandle(np, "nuvoton,ma35d0-sys");
+	if (IS_ERR(regmap))
+		regmap = syscon_regmap_lookup_by_phandle(np, "nuvoton,ma35h0-sys");
+	if (IS_ERR(regmap)) {
 		dev_err(&pdev->dev, "Failed to get SYS register base\n");
 		return -ENODEV;
 	}
 	spin_lock_init(&rp.lock);
 	rp.rec = 0;
+	/* Publish the regmap only after the protection state is ready. */
+	smp_store_release(&rp.regmap, regmap);
 
 	return 0;
 }

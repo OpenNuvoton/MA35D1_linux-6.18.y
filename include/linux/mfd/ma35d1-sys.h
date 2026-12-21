@@ -85,6 +85,7 @@
 #define REG_SYS_RLKSUBM         (0x1A8)    /* SubM Register Lock Control Register (SubM) */
 #define REG_SYS_DPLPASWD        (0x1B0)    /* Deployed Password Register */
 
+bool ma35d1_sysctrl_ready(void);
 void ma35d1_reg_lock(void);
 void ma35d1_reg_unlock(void);
 

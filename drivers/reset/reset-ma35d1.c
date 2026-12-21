@@ -125,6 +125,10 @@ static int ma35d1_reset_probe(struct platform_device *pdev)
 		return -EINVAL;
 	}
 
+	/* Reset callbacks depend on the SYSCTL register protection state. */
+	if (!ma35d1_sysctrl_ready())
+		return dev_err_probe(dev, -EPROBE_DEFER, "Waiting for SYSCTL\n");
+
 	reset_data = devm_kzalloc(dev, sizeof(*reset_data), GFP_KERNEL);
 	if (!reset_data)
 		return -ENOMEM;
