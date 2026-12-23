@@ -19,11 +19,13 @@ config SND_SOC_MA35D1_DYNAMIC_APLL
 	help
 	  Allow a CPU clock-provider I2S port to retune the audio PLL at
 	  PCM hardware setup for the 44.1 kHz and 48 kHz rate families.
-	  This does not add any new PCM sample rates.
+	  Such a port also advertises 64, 88.2, 96, 176.4 and 192 kHz;
+	  other ports keep the 8 kHz to 48 kHz range.
 
 	  This feature is experimental. It has been tested for playback
-	  only. Capture, full duplex, slave mode, suspend/resume and
-	  sharing APLL between I2S ports have not been validated.
+	  only, up to 48 kHz. Rates above 48 kHz, capture, full duplex,
+	  slave mode, suspend/resume and sharing APLL between I2S ports
+	  have not been validated.
 
 	  Opt in per board: set APLL to fractional mode, select it as the
 	  I2S clock parent, and describe the "i2s" and "apll" clocks in the

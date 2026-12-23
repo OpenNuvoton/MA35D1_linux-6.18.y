@@ -68,6 +68,7 @@
 #define MA35D1_I2S_FRAME_SLOTS		2U
 #define MA35D1_APLL_RATE_44K1		180633600UL
 #define MA35D1_APLL_RATE_48K		196608000UL
+#define MA35D1_I2S_APLL_RATES		SNDRV_PCM_RATE_8000_192000
 
 #define MA35D1_I2S_FORMATS	(SNDRV_PCM_FMTBIT_S16_LE | \
 				 SNDRV_PCM_FMTBIT_S24_LE | \
@@ -389,7 +390,7 @@ static int ma35d1_i2s_hw_params(struct snd_pcm_substream *substream,
 				return -EINVAL;
 			}
 
-			/* The advertised rates are all in one of these families. */
+			/* Every advertised rate is in one of these families. */
 			apll_rate = rate % 11025 ? MA35D1_APLL_RATE_48K :
 						  MA35D1_APLL_RATE_44K1;
 			mclk_rate = apll_rate / 16;
@@ -517,6 +518,20 @@ static int ma35d1_i2s_trigger(struct snd_pcm_substream *substream, int cmd,
 	return 0;
 }
 
+static int ma35d1_i2s_startup(struct snd_pcm_substream *substream,
+			      struct snd_soc_dai *dai)
+{
+	struct ma35d1_i2s *i2s = dev_get_drvdata(dai->dev);
+
+	/* Rates above 48 kHz need APLL retuning, which needs clock provider mode. */
+	if (!i2s->apll || i2s->is_master)
+		return 0;
+
+	return snd_pcm_hw_constraint_minmax(substream->runtime,
+					    SNDRV_PCM_HW_PARAM_RATE,
+					    8000, 48000);
+}
+
 static int ma35d1_i2s_dai_probe(struct snd_soc_dai *dai)
 {
 	struct ma35d1_i2s *i2s = dev_get_drvdata(dai->dev);
@@ -528,6 +543,7 @@ static int ma35d1_i2s_dai_probe(struct snd_soc_dai *dai)
 
 static const struct snd_soc_dai_ops ma35d1_i2s_dai_ops = {
 	.probe = ma35d1_i2s_dai_probe,
+	.startup = ma35d1_i2s_startup,
 	.set_sysclk = ma35d1_i2s_set_sysclk,
 	.set_fmt = ma35d1_i2s_set_fmt,
 	.hw_params = ma35d1_i2s_hw_params,
@@ -585,6 +601,37 @@ static const struct snd_dmaengine_pcm_config ma35d1_i2s_pcm_config = {
 	.prealloc_buffer_size = 32 * 1024,
 };
 
+/*
+ * Every rate up to 192 kHz divides exactly from one of the two APLL
+ * families, so advertise them on ports that retune APLL at runtime.
+ */
+static int ma35d1_i2s_apll_rates(struct device *dev,
+				 struct snd_soc_dai_driver **dai_drv,
+				 const struct snd_dmaengine_pcm_config **pcm_config)
+{
+	struct snd_dmaengine_pcm_config *config;
+	struct snd_soc_dai_driver *drv;
+	struct snd_pcm_hardware *hw;
+
+	drv = devm_kmemdup(dev, &ma35d1_i2s_dai, sizeof(*drv), GFP_KERNEL);
+	hw = devm_kmemdup(dev, &ma35d1_i2s_pcm_hardware, sizeof(*hw),
+			  GFP_KERNEL);
+	config = devm_kmemdup(dev, &ma35d1_i2s_pcm_config, sizeof(*config),
+			      GFP_KERNEL);
+	if (!drv || !hw || !config)
+		return -ENOMEM;
+
+	drv->playback.rates = MA35D1_I2S_APLL_RATES;
+	drv->capture.rates = MA35D1_I2S_APLL_RATES;
+	hw->rates = MA35D1_I2S_APLL_RATES;
+	config->pcm_hardware = hw;
+
+	*dai_drv = drv;
+	*pcm_config = config;
+
+	return 0;
+}
+
 static void ma35d1_i2s_assert_reset(void *data)
 {
 	reset_control_assert(data);
@@ -592,6 +639,8 @@ static void ma35d1_i2s_assert_reset(void *data)
 
 static int ma35d1_i2s_probe(struct platform_device *pdev)
 {
+	const struct snd_dmaengine_pcm_config *pcm_config = &ma35d1_i2s_pcm_config;
+	struct snd_soc_dai_driver *dai_drv = &ma35d1_i2s_dai;
 	struct device *dev = &pdev->dev;
 	struct reset_control *reset;
 	struct gpio_desc *powerdown;
@@ -703,17 +752,21 @@ static int ma35d1_i2s_probe(struct platform_device *pdev)
 			       MA35D1_I2S_CTL1_PBWIDTH,
 			       MA35D1_I2S_CTL1_PBWIDTH);
 
-	if (i2s->apll)
+	if (i2s->apll) {
 		ma35d1_i2s_disable_clk(i2s);
 
+		ret = ma35d1_i2s_apll_rates(dev, &dai_drv, &pcm_config);
+		if (ret)
+			return ret;
+	}
+
 	ret = devm_snd_soc_register_component(dev, &ma35d1_i2s_component,
-					      &ma35d1_i2s_dai, 1);
+					      dai_drv, 1);
 	if (ret)
 		return dev_err_probe(dev, ret,
 				     "failed to register I2S component\n");
 
-	ret = devm_snd_dmaengine_pcm_register(dev,
-					      &ma35d1_i2s_pcm_config, 0);
+	ret = devm_snd_dmaengine_pcm_register(dev, pcm_config, 0);
 	if (ret)
 		return dev_err_probe(dev, ret,
 				     "failed to register DMAengine PCM\n");
