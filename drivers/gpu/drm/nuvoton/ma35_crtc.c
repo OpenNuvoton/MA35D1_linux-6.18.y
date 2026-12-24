@@ -83,6 +83,9 @@ static int ma35_crtc_atomic_check(struct drm_crtc *drm_crtc,
 	struct drm_crtc_state *crtc_state = drm_atomic_get_new_crtc_state(state, drm_crtc);
 	struct drm_display_mode *mode = &crtc_state->mode;
 
+	if (!crtc_state->enable)
+		return 0;
+
 	if (mode->clock > MA35_MAX_PIXEL_CLK || mode->clock < MA35_MIN_PIXEL_CLK)
 		return -EINVAL;
 
