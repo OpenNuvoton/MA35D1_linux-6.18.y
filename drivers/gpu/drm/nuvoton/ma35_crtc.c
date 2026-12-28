@@ -106,6 +106,9 @@ static void ma35_crtc_atomic_enable(struct drm_crtc *drm_crtc,
 	int i, size;
 	u32 reg;
 
+	/* Reset it first, then configure, and start it at the end. */
+	regmap_update_bits(priv->regmap, MA35_FRAMEBUFFER_CONFIG, MA35_PRIMARY_RESET, 0);
+
 	/* Timings */
 	reg = FIELD_PREP(MA35_DISPLAY_TOTAL_MASK, mode->htotal) |
 		  FIELD_PREP(MA35_DISPLAY_ACTIVE_MASK, mode->hdisplay);
@@ -179,6 +182,10 @@ static void ma35_crtc_atomic_enable(struct drm_crtc *drm_crtc,
 		regmap_write(priv->regmap, MA35_DISPLAY_DITHER_CONFIG, 0);
 	}
 
+	/* Writing 1 to RESET starts the controller: do it last, with the timings in place */
+	regmap_update_bits(priv->regmap, MA35_FRAMEBUFFER_CONFIG, MA35_PRIMARY_RESET,
+			   MA35_PRIMARY_RESET);
+
 	drm_crtc_vblank_on(drm_crtc);
 }
 
@@ -196,6 +203,7 @@ static void ma35_crtc_atomic_disable(struct drm_crtc *drm_crtc,
 	regmap_update_bits(priv->regmap, MA35_FRAMEBUFFER_CONFIG,
 			   MA35_PRIMARY_GAMMA, 0);
 	regmap_write(priv->regmap, MA35_DISPLAY_DITHER_CONFIG, 0);
+	regmap_update_bits(priv->regmap, MA35_FRAMEBUFFER_CONFIG, MA35_PRIMARY_RESET, 0);
 
 	/* Consume any leftover event since vblank is now disabled. */
 	if (drm_crtc->state->event && !drm_crtc->state->active) {
