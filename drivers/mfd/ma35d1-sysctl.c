@@ -112,4 +112,9 @@ static struct platform_driver ma35d1_sysctrl_driver = {
 	.remove = ma35d1_sysctrl_remove,
 };
 
-builtin_platform_driver(ma35d1_sysctrl_driver);
+/* Register early: reset and clock drivers call ma35d1_reg_unlock() from their probe */
+static int __init ma35d1_sysctrl_init(void)
+{
+	return platform_driver_register(&ma35d1_sysctrl_driver);
+}
+postcore_initcall(ma35d1_sysctrl_init);
