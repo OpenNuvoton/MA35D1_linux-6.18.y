@@ -23,6 +23,7 @@
 
 #include <drm/clients/drm_client_setup.h>
 #include <drm/drm_atomic_helper.h>
+#include <drm/drm_client_event.h>
 #include <drm/drm_drv.h>
 #include <drm/drm_fb_helper.h>
 #include <drm/drm_fbdev_dma.h>
@@ -385,6 +386,10 @@ static int ma35_drm_probe(struct platform_device *pdev)
 	else
 		dev_dbg(dev,
 			"Reserved memory node not present. Driver will try dynamic allocation\n");
+
+	/* Without fbcon nothing sets the first mode on fbdev, so request it */
+	if (IS_ENABLED(CONFIG_DRM_FBDEV_EMULATION) && !IS_ENABLED(CONFIG_FRAMEBUFFER_CONSOLE))
+		drm_client_dev_hotplug(drm_dev);
 
 	return 0;
 
