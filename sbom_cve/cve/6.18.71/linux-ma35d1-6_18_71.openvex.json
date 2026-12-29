@@ -1,0 +1,1100 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://nuvoton.com/vex/linux-ma35d1/6.18.71",
+  "author": "Nuvoton",
+  "role": "Product Security Team",
+  "timestamp": "2026-12-29T08:14:58Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2025-71074"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "This CVE affects the USB gadget FunctionFS (f_fs) driver (drivers/usb/gadget/function/f_fs.c). The MA35D1 defconfig enables the USB gadget core (CONFIG_USB_GADGET) but does not enable the FunctionFS gadget function driver (no CONFIG_USB_F_FS / CONFIG_USB_CONFIGFS_F_FS). The vulnerable code path is not compiled into the delivered product. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-100007"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the legacy NTFS filesystem; its fs/ntfs source is absent and the separate NTFS3 implementation is also disabled. The resolved MA35D1 BSP configuration has CONFIG_NTFS3_FS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-138833"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the transparent-hugepage branches of pagemap and clear_refs; ordinary /proc pagemap does not include them. The resolved MA35D1 BSP configuration has CONFIG_TRANSPARENT_HUGEPAGE=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139079"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Philips SAA7134 PCI capture driver. The resolved MA35D1 BSP configuration has CONFIG_VIDEO_SAA7134=n, CONFIG_PCI=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139080"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to OCFS2. The resolved MA35D1 BSP configuration has CONFIG_OCFS2_FS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139165"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the in-kernel SMB server (ksmbd). The resolved MA35D1 BSP configuration has CONFIG_SMB_SERVER=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139204"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF syscall-enabled verifier, iterator, map or local-storage support, not the always-built BPF core. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139251"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the BPF-extensible scheduler class. The resolved MA35D1 BSP configuration has CONFIG_SCHED_CLASS_EXT=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139296"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF syscall-enabled verifier, iterator, map or local-storage support, not the always-built BPF core. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139304"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF syscall-enabled verifier, iterator, map or local-storage support, not the always-built BPF core. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139310"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF syscall-enabled verifier, iterator, map or local-storage support, not the always-built BPF core. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139311"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF syscall-enabled verifier, iterator, map or local-storage support, not the always-built BPF core. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139321"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF syscall-enabled verifier, iterator, map or local-storage support, not the always-built BPF core. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139325"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF syscall-enabled verifier, iterator, map or local-storage support, not the always-built BPF core. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139402"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the HiSilicon VFIO PCI accelerator live-migration driver. The resolved MA35D1 BSP configuration has CONFIG_HISI_ACC_VFIO_PCI=n, CONFIG_PCI=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139435"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "The vulnerability affects the target product. Remediation should be performed by applying an equivalent backport or upgrading to a kernel release containing the official fix.",
+      "status_notes": "The enabled block direct-I/O implementation calls the affected BIO alignment helper. The assessed source still releases only the first page when removing a BIO segment and lacks the published page-accounting correction. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139455"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the CXL bus and its device drivers. The resolved MA35D1 BSP configuration has CONFIG_CXL_BUS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139547"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF syscall-enabled verifier, iterator, map or local-storage support, not the always-built BPF core. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139565"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Intel ICE Ethernet driver. The resolved MA35D1 BSP configuration has CONFIG_ICE=n, CONFIG_PCI=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139566"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Intel ICE Ethernet driver. The resolved MA35D1 BSP configuration has CONFIG_ICE=n, CONFIG_PCI=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139738"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Qualcomm ath12k Wi-Fi 7 driver. The resolved MA35D1 BSP configuration has CONFIG_ATH12K=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139772"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to scheduler core scheduling with proxy execution. The resolved MA35D1 BSP configuration has CONFIG_SCHED_CORE=n, CONFIG_SCHED_PROXY_EXEC=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-139795"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Microsoft Azure Network Adapter (MANA) driver. The resolved MA35D1 BSP configuration has CONFIG_MICROSOFT_MANA=n, CONFIG_PCI=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-142814"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the in-kernel SMB server (ksmbd). The resolved MA35D1 BSP configuration has CONFIG_SMB_SERVER=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-142815"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the in-kernel SMB server (ksmbd). The resolved MA35D1 BSP configuration has CONFIG_SMB_SERVER=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-142930"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Qualcomm ath12k Wi-Fi 7 driver. The resolved MA35D1 BSP configuration has CONFIG_ATH12K=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143060"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the in-kernel SMB server (ksmbd). The resolved MA35D1 BSP configuration has CONFIG_SMB_SERVER=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143085"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the BPF-extensible scheduler class. The resolved MA35D1 BSP configuration has CONFIG_SCHED_CLASS_EXT=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143109"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "The vulnerability affects the target product. Remediation should be performed by applying an equivalent backport or upgrading to a kernel release containing the official fix.",
+      "status_notes": "The generic VFS mountpoint cleanup path calls dput_to_list(); the assessed implementation lacks the fix that registers disconnected roots for unmount cleanup. The VFS path is built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143261"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "The vulnerability affects the target product. Remediation should be performed by applying an equivalent backport or upgrading to a kernel release containing the official fix.",
+      "status_notes": "The pre-fix libfs directory iteration is present, and enabled tmpfs directories use simple_offset_dir_operations. The corrected offset-ordered traversal is not present. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143299"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "status_notes": "VirtIO core support is present, but the vendor 6.18.71 virtio_ring.c does not implement the affected in-order split-ring detach helper or negotiate VIRTIO_F_IN_ORDER. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143367"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected private-stack JIT implementation is x86-specific. This build is ARM64 with CONFIG_BPF_SYSCALL=n. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143420"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to ARM SMMUv3 integration with iommufd. The resolved MA35D1 BSP configuration has CONFIG_ARM_SMMU_V3=n, CONFIG_ARM_SMMU_V3_IOMMUFD=n, CONFIG_IOMMUFD=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-143728"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to Btrfs. The resolved MA35D1 BSP configuration has CONFIG_BTRFS_FS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145929"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to KVM (ARM64 protected KVM or the KVM PFN cache, respectively). The resolved MA35D1 BSP configuration has CONFIG_KVM=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-145952"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the NFS client pNFS flexfiles layout driver; NFSv4 itself is enabled. The resolved MA35D1 BSP configuration has CONFIG_PNFS_FLEXFILE_LAYOUT=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146061"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the legacy NTFS filesystem; its fs/ntfs source is absent and the separate NTFS3 implementation is also disabled. The resolved MA35D1 BSP configuration has CONFIG_NTFS3_FS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146155"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the legacy NTFS filesystem; its fs/ntfs source is absent and the separate NTFS3 implementation is also disabled. The resolved MA35D1 BSP configuration has CONFIG_NTFS3_FS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146249"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the AMDGPU driver. The resolved MA35D1 BSP configuration has CONFIG_DRM_AMDGPU=n, CONFIG_PCI=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146257"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the SMB Direct RDMA transport; neither the in-kernel SMB client nor server is enabled. The resolved MA35D1 BSP configuration has CONFIG_CIFS=n, CONFIG_SMB_SERVER=n, CONFIG_INFINIBAND=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146264"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the SMB Direct RDMA transport; neither the in-kernel SMB client nor server is enabled. The resolved MA35D1 BSP configuration has CONFIG_CIFS=n, CONFIG_SMB_SERVER=n, CONFIG_INFINIBAND=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146267"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the SMB Direct RDMA transport; neither the in-kernel SMB client nor server is enabled. The resolved MA35D1 BSP configuration has CONFIG_CIFS=n, CONFIG_SMB_SERVER=n, CONFIG_INFINIBAND=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-146367"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to HMM device-private page migration. The resolved MA35D1 BSP configuration has CONFIG_DEVICE_PRIVATE=n, CONFIG_HMM_MIRROR=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-156728"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to xHCI sideband support. The resolved MA35D1 BSP configuration has CONFIG_USB_XHCI_HCD=n, CONFIG_USB_XHCI_SIDEBAND=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157452"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "The vulnerability affects the target product. Remediation should be performed by applying an equivalent backport or upgrading to a kernel release containing the official fix.",
+      "status_notes": "The ALSA sequencer is enabled. Its timer ioctl still uses ID-based timer open and close calls instead of using the already referenced queue object as in the published fix. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157483"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to Btrfs. The resolved MA35D1 BSP configuration has CONFIG_BTRFS_FS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157496"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "The vulnerability affects the target product. Remediation should be performed by applying an equivalent backport or upgrading to a kernel release containing the official fix.",
+      "status_notes": "EXT4 is built and the vendor 6.18.71 implementation retains the EOF zeroing and page-cache consistency issue identified by the Linux CNA. Although the published patch targets a refactored implementation, the older zero-range code still permits stale cached data to survive a whole-block zeroout. The vendor source lacks the equivalent guard. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157509"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the BPF-extensible scheduler class. The resolved MA35D1 BSP configuration has CONFIG_SCHED_CLASS_EXT=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157527"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to Automatic Multicast Tunneling (AMT). The resolved MA35D1 BSP configuration has CONFIG_AMT=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157528"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to Automatic Multicast Tunneling (AMT). The resolved MA35D1 BSP configuration has CONFIG_AMT=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157529"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to Automatic Multicast Tunneling (AMT). The resolved MA35D1 BSP configuration has CONFIG_AMT=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157530"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to Automatic Multicast Tunneling (AMT). The resolved MA35D1 BSP configuration has CONFIG_AMT=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157541"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "status_notes": "The MA35D1 on-chip Ethernet uses the Nuvoton stmmac platform driver with the single macirq and without multi-MSI INTM mode. The upstream issue concerns the multi-channel interrupt error-handling path; the enabled MA35D1 hardware configuration does not use it. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157577"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the UFS host controller driver. The resolved MA35D1 BSP configuration has CONFIG_SCSI_UFSHCD=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157580"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to RDMA userspace verbs. The resolved MA35D1 BSP configuration has CONFIG_INFINIBAND=n, CONFIG_INFINIBAND_USER_ACCESS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157582"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF sockmap and stream parser support. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n, CONFIG_BPF_STREAM_PARSER=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157587"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF sockmap and stream parser support. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n, CONFIG_BPF_STREAM_PARSER=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157596"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Intel irdma RDMA driver. The resolved MA35D1 BSP configuration has CONFIG_INFINIBAND=n, CONFIG_INFINIBAND_IRDMA=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157599"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Intel irdma RDMA driver. The resolved MA35D1 BSP configuration has CONFIG_INFINIBAND=n, CONFIG_INFINIBAND_IRDMA=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157600"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Intel irdma RDMA driver. The resolved MA35D1 BSP configuration has CONFIG_INFINIBAND=n, CONFIG_INFINIBAND_IRDMA=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157601"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Broadcom bnxt_re RDMA driver. The resolved MA35D1 BSP configuration has CONFIG_INFINIBAND=n, CONFIG_INFINIBAND_BNXT_RE=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157628"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "status_notes": "The unpatched networking helper is present, but CONFIG_BPF_SYSCALL=n prevents installing the XDP program required for the Linux CNA's teardown path, and CONFIG_VIRTIO_NET=n excludes the example driver. The other enabled in-tree paths reviewed, including MA35D1 stmmac removal and device-memory provider cleanup, do not reduce the RX queue count during unregistration. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157649"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to kernel TLS record processing, not the underlying cryptographic algorithms. The resolved MA35D1 BSP configuration has CONFIG_TLS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157651"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Mellanox mlx5 Ethernet driver. The resolved MA35D1 BSP configuration has CONFIG_MLX5_CORE=n, CONFIG_PCI=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157667"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to AF_VSOCK sockets. The resolved MA35D1 BSP configuration has CONFIG_VSOCKETS=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157671"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Mellanox mlx5 Ethernet driver. The resolved MA35D1 BSP configuration has CONFIG_MLX5_CORE=n, CONFIG_PCI=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157687"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected Qualcomm Agatti ADSP device-tree fragment is not present in the vendor source and is not part of the MA35D1 board device tree. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157692"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "The equivalent official stable correction is present in 6.18.69 commit 68e8c5f10d5bc59ac8ed46e694f588935e303e75, and the assessed vendor source has the post-fix context. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-157693"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "The equivalent official stable correction is present in 6.18.69 commit f65b8c3f5b0f2086c5e288509dbc8e24031a22c9, and the assessed vendor source has the post-fix context. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-43095"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "This CVE affects the ASoC SoundWire Device Class Audio (SDCA) framework (sound/soc/sdca/), used by SoundWire-attached audio codecs on platforms such as Qualcomm/Intel laptops. The MA35D1 defconfig does not enable CONFIG_SND_SOC_SDCA and uses its own on-chip SoC audio path instead; the vulnerable code is not present in the delivered product. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-43174"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "The vulnerability affects the target product. Remediation should be performed by applying an equivalent backport or upgrading to a kernel release containing the official fix.",
+      "status_notes": "The BSP enables io_uring zero-copy receive. The published correction matches the pre-fix context in the assessed source; the affected receive-queue cleanup path is built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-43326"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "This CVE affects the sched_ext (BPF-extensible scheduler class) subsystem (kernel/sched/ext.c), which requires CONFIG_SCHED_CLASS_EXT. This option is not enabled in the MA35D1 defconfig; the vulnerable code is not compiled into the delivered product. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-53106"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to BPF syscall-enabled verifier, iterator, map or local-storage support, not the always-built BPF core. The resolved MA35D1 BSP configuration has CONFIG_BPF_SYSCALL=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-62840"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The Microsoft MSRC CVRF identifies the affected driver as Microsoft Azure Network Adapter (MANA). CONFIG_MICROSOFT_MANA and its PCI prerequisite are disabled in this BSP configuration. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-63977"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the Microchip ZL3073x DPLL driver. The resolved MA35D1 BSP configuration has CONFIG_ZL3073X=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-64160"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "CVE.org Linux CNA identifies Linux 5.18 and later as affected, with the first listed fixed stable release at Linux 7.0.11. The vulnerability affects remote_i_size and zero_point synchronization in fs/netfs/. CONFIG_NETFS_SUPPORT is not selected by the MA35D1 defconfig because NFS_FSCACHE, AFS, Ceph, 9P, SMB/CIFS, and EROFS on-demand are disabled. Therefore the vulnerable code is not compiled into the delivered product. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-68086"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to khugepaged file-folio collapse under transparent hugepage support. The resolved MA35D1 BSP configuration has CONFIG_TRANSPARENT_HUGEPAGE=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-98106"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the DRM GPU SVM pagemap helper; enabling DRM and Etnaviv does not select it. The resolved MA35D1 BSP configuration has CONFIG_DRM_GPUSVM=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-98153"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "CVE.org Linux CNA identifies Linux 6.16 and later as affected and lists Linux 7.2.7 as a fixed stable release. The vulnerability affects concurrent initialization of NVMe Flexible Data Placement information in the NVMe host core. The MA35D1 defconfig does not enable NVME_CORE, BLK_DEV_NVME, or any NVMe-over-Fabrics transport, and the platform has no PCI/PCIe controller. The vulnerable NVMe host component is not compiled into the delivered product. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-99472"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to KVM (ARM64 protected KVM or the KVM PFN cache, respectively). The resolved MA35D1 BSP configuration has CONFIG_KVM=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-99586"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to ARM SMMUv3 shared virtual addressing. The resolved MA35D1 BSP configuration has CONFIG_ARM_SMMU_V3=n, CONFIG_ARM_SMMU_V3_SVA=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-99792"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to the in-kernel SMB server (ksmbd). The resolved MA35D1 BSP configuration has CONFIG_SMB_SERVER=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-99934"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "The vulnerability affects the target product. Remediation should be performed by applying an equivalent backport or upgrading to a kernel release containing the official fix.",
+      "status_notes": "SCSI disk, USB mass storage and power management are built. The vendor sd_remove() ignores runtime-resume failure and does not mark the disk dead before removal, unlike the published fix. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-99975"
+      },
+      "products": [
+        {
+          "@id": "pkg:generic/linux-ma35d1@6.18.71"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "status_notes": "The affected code belongs to framebuffer console rotation, not framebuffer support generally. The resolved MA35D1 BSP configuration has CONFIG_FRAMEBUFFER_CONSOLE=n, CONFIG_FRAMEBUFFER_CONSOLE_ROTATION=n; that code is not built. Applies to MA35D1 BSP source revision 4c47936d7dedf005b25fcba1b8f91d8aed95e299 with the ARM64 configuration resolved from ma35d1_defconfig (resolved configuration SHA-256: d75ab686dd7005348c62607b9759136fc5aa7536c281db2e02644d8ca6217822). This assessment covers that source and configuration combination only."
+    }
+  ]
+}
