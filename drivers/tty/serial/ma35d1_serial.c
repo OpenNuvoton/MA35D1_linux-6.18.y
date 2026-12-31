@@ -1632,7 +1632,6 @@ static void ma35d1serial_remove(struct platform_device *dev)
 	if (up->wakeup_enable == 1)
 		device_init_wakeup(&dev->dev, false);
 
-	free_irq(port->irq, port);
 	if (up->port.dev == &dev->dev)
 		uart_remove_one_port(&ma35d1serial_reg, &up->port);
 }
